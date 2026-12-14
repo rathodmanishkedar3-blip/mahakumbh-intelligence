@@ -1,0 +1,395 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "title": "MAHAKUMBH INTELLIGENCE Demonstration Locations",
+    "isSimulated": true,
+    "verificationStatus": "DEMONSTRATION_ONLY",
+    "disclaimer": "Demonstration infrastructure markers only. Do not treat as verified official coordinates."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-01",
+        "name": "Ramkund Central Bathing Ghat (Demo)",
+        "category": "ghat",
+        "zoneId": "Z-01",
+        "address": "Godavari Riverfront, Panchavati West, Nashik (Demo Marker)",
+        "status": "congested",
+        "contactInfo": "Demo Sector Desk: +91-253-000-0101 (Simulated)",
+        "capacity": 85000,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.7912, 20.0082] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-02",
+        "name": "Kushavarta Kund Sacred Ghat (Demo)",
+        "category": "ghat",
+        "zoneId": "Z-07",
+        "address": "Kushavarta Tirth, Trimbakeshwar (Demo Marker)",
+        "status": "congested",
+        "contactInfo": "Demo Trimbak Desk: +91-2594-000-0201 (Simulated)",
+        "capacity": 45000,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.5326, 19.9334] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-03",
+        "name": "Kalaram Temple Precinct (Demo)",
+        "category": "temple",
+        "zoneId": "Z-02",
+        "address": "Panchavati Core, Nashik (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Temple Control: +91-253-000-0103 (Simulated)",
+        "capacity": 30000,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.8016, 20.0074] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-04",
+        "name": "Trimbakeshwar Temple Corridor (Demo)",
+        "category": "temple",
+        "zoneId": "Z-07",
+        "address": "Trimbakeshwar Town Center (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Darshan Desk: +91-2594-000-0202 (Simulated)",
+        "capacity": 40000,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.5305, 19.9322] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-05",
+        "name": "Nashik Central Command Hospital (Demo)",
+        "category": "hospital",
+        "zoneId": "Z-01",
+        "address": "CBS-Shalimar Medical Axis, Nashik (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Trauma Triage: 108 / +91-253-000-0110 (Simulated)",
+        "capacity": 450,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.7875, 20.0052] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-06",
+        "name": "Tapovan Field Medical Camp Alpha (Demo)",
+        "category": "medical_camp",
+        "zoneId": "Z-03",
+        "address": "Tapovan Sadhugram Ground, Nashik (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Medical Tent A: +91-253-000-0115 (Simulated)",
+        "capacity": 120,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.8168, 20.0044] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-07",
+        "name": "Trimbak Emergency First-Aid Post (Demo)",
+        "category": "medical_camp",
+        "zoneId": "Z-07",
+        "address": "East Gate Approach, Trimbakeshwar (Demo Marker)",
+        "status": "limited",
+        "contactInfo": "Demo Rapid Care: +91-2594-000-0208 (Simulated)",
+        "capacity": 80,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.5356, 19.9318] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-08",
+        "name": "Panchavati Sector Police HQ (Demo)",
+        "category": "police_station",
+        "zoneId": "Z-02",
+        "address": "Panchavati Link Road, Nashik (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Police Control: 112 / +91-253-000-0120 (Simulated)",
+        "capacity": 200,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.8034, 20.0098] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-09",
+        "name": "Shahi Marg Fire & Rescue Station (Demo)",
+        "category": "fire_station",
+        "zoneId": "Z-04",
+        "address": "Sadhugram East Perimeter, Nashik (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Fire Tender: 101 / +91-253-000-0130 (Simulated)",
+        "capacity": 18,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.8315, 19.9978] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-10",
+        "name": "Gangapur Road Mega Parking Hub (Demo)",
+        "category": "parking",
+        "zoneId": "Z-06",
+        "address": "West Outer Ring, Gangapur Road (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Parking Ops: +91-253-000-0140 (Simulated)",
+        "capacity": 12000,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.7485, 20.0152] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-11",
+        "name": "Nashik Road Shuttle & Parking Yard (Demo)",
+        "category": "parking",
+        "zoneId": "Z-05",
+        "address": "Station Forecourt North, Nashik Road (Demo Marker)",
+        "status": "limited",
+        "contactInfo": "Demo Shuttle Bay: +91-253-000-0145 (Simulated)",
+        "capacity": 6500,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.8405, 19.9488] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-12",
+        "name": "Godavari South Sanitation Block (Demo)",
+        "category": "toilet",
+        "zoneId": "Z-01",
+        "address": "Ahilyabai Holkar Bridge South (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Sanitation Wing: +91-253-000-0151 (Simulated)",
+        "capacity": 400,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.7938, 20.0054] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-13",
+        "name": "Tapovan Hydration & Water Kiosk 4 (Demo)",
+        "category": "drinking_water",
+        "zoneId": "Z-03",
+        "address": "Tapovan Central Spine (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Water Utility: +91-253-000-0160 (Simulated)",
+        "capacity": 5000,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.8195, 20.0018] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-14",
+        "name": "Gate North-1 Panchavati Entry (Demo)",
+        "category": "gate",
+        "zoneId": "Z-02",
+        "address": "Adgaon-Panchavati Approach Gate (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Gate Marshall: +91-253-000-0171 (Simulated)",
+        "capacity": 25000,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.8082, 20.0124] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-15",
+        "name": "Gate West-3 Trimbak Mahamarg Entry (Demo)",
+        "category": "gate",
+        "zoneId": "Z-08",
+        "address": "Anjaneri Checkpoint Corridor (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Highway Gate: +91-2594-000-0215 (Simulated)",
+        "capacity": 18000,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.6540, 19.9675] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-16",
+        "name": "Integrated Mela Command & Control Centre (Demo)",
+        "category": "control_room",
+        "zoneId": "Z-01",
+        "address": "Central Command Complex, Nashik (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo ICCC Hotline: +91-253-000-0100 (Simulated)",
+        "capacity": 150,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.7888, 20.0102] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-17",
+        "name": "Panchavati Central Bus Terminal (Demo)",
+        "category": "bus_stop",
+        "zoneId": "Z-02",
+        "address": "Nimani Stand Corridor, Panchavati, Nashik (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Transit Desk: +91-253-000-0181 (Simulated)",
+        "capacity": 4200,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.8002, 20.0094] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-18",
+        "name": "Trimbak Road Pilgrim Shuttle Bay (Demo)",
+        "category": "bus_stop",
+        "zoneId": "Z-08",
+        "address": "Mahamarg Transit Point, Nashik-Trimbak Road (Demo Marker)",
+        "status": "congested",
+        "contactInfo": "Demo Shuttle Ops: +91-253-000-0182 (Simulated)",
+        "capacity": 3500,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.6585, 19.9682] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-19",
+        "name": "Godavari Yatri Niwas Guesthouse (Demo)",
+        "category": "guesthouse",
+        "zoneId": "Z-01",
+        "address": "Riverfront Pilgrim Enclave, Nashik (Demo Marker)",
+        "status": "limited",
+        "contactInfo": "Demo Lodging Desk: +91-253-000-0191 (Simulated)",
+        "capacity": 480,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.7862, 20.0072] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-20",
+        "name": "Kushavarta Pilgrim Guesthouse (Demo)",
+        "category": "guesthouse",
+        "zoneId": "Z-07",
+        "address": "North Temple Lane, Trimbakeshwar (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Trimbak Lodging: +91-2594-000-0221 (Simulated)",
+        "capacity": 320,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.5284, 19.9344] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-21",
+        "name": "Panchavati Annakshetra & Dining Hall (Demo)",
+        "category": "restaurant",
+        "zoneId": "Z-02",
+        "address": "Kalaram East Street, Nashik (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Food Safety Desk: +91-253-000-0195 (Simulated)",
+        "capacity": 900,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.8054, 20.0061] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-22",
+        "name": "Tapovan Pilgrim Bhojanalaya (Demo)",
+        "category": "restaurant",
+        "zoneId": "Z-03",
+        "address": "Tapovan Sector Spine, Nashik (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Mess Ops: +91-253-000-0196 (Simulated)",
+        "capacity": 1200,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.8148, 20.0065] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-23",
+        "name": "Nashik Central Residency Hotel (Demo)",
+        "category": "hotel",
+        "zoneId": "Z-05",
+        "address": "Nashik Road Station Avenue (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Hospitality Desk: +91-253-000-0205 (Simulated)",
+        "capacity": 650,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.8378, 19.9512] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "LOC-24",
+        "name": "Gangapur Lakeview Hotel & Stay (Demo)",
+        "category": "hotel",
+        "zoneId": "Z-06",
+        "address": "Gangapur Holding Perimeter, Nashik (Demo Marker)",
+        "status": "operational",
+        "contactInfo": "Demo Accommodation Desk: +91-253-000-0208 (Simulated)",
+        "capacity": 420,
+        "verificationStatus": "DEMONSTRATION_ONLY",
+        "isSimulated": true
+      },
+      "geometry": { "type": "Point", "coordinates": [73.7512, 20.0132] }
+    }
+  ]
+}

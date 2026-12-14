@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: mahakumbh-postgis
+    environment:
+      POSTGRES_DB: mahakumbh_intelligence
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/migrations/001_init_postgis.sql:/docker-entrypoint-initdb.d/01_init.sql
+      - ./database/seeds/001_seed_data.sql:/docker-entrypoint-initdb.d/02_seed.sql
+
+  redis:
+    image: redis:7-alpine
+    container_name: mahakumbh-redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:

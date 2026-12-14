@@ -1,0 +1,228 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "title": "MAHAKUMBH INTELLIGENCE Demonstration Zones (Nashik-Trimbakeshwar)",
+    "isSimulated": true,
+    "verificationStatus": "DEMONSTRATION_ONLY",
+    "disclaimer": "Approximate demonstration polygons for prototype use only. Not official administrative boundaries."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "Z-01",
+        "code": "Z-01",
+        "name": "Ramkund & Godavari Ghat Sector",
+        "sector": "Nashik Core",
+        "description": "Primary riverfront bathing ghat sector along Godavari (Demonstration Polygon).",
+        "capacity": 280000,
+        "responsibleDepartment": "Nashik Mela Crowd Control & Riverfront Wing",
+        "isSimulated": true,
+        "verificationStatus": "DEMONSTRATION_ONLY"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [73.7842, 20.0112],
+          [73.7885, 20.0132],
+          [73.7944, 20.0124],
+          [73.7976, 20.0092],
+          [73.7968, 20.0048],
+          [73.7918, 20.0036],
+          [73.7862, 20.0046],
+          [73.7838, 20.0078],
+          [73.7842, 20.0112]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "Z-02",
+        "code": "Z-02",
+        "name": "Panchavati Heritage & Kalaram Sector",
+        "sector": "Nashik Core",
+        "description": "Historic temple cluster and high-footfall pilgrim streets east of Ramkund (Demonstration Polygon).",
+        "capacity": 210000,
+        "responsibleDepartment": "Panchavati Sector Command",
+        "isSimulated": true,
+        "verificationStatus": "DEMONSTRATION_ONLY"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [73.7976, 20.0126],
+          [73.8032, 20.0144],
+          [73.8096, 20.0128],
+          [73.8112, 20.0075],
+          [73.8092, 20.0028],
+          [73.8025, 20.0022],
+          [73.7974, 20.0048],
+          [73.7976, 20.0126]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "Z-03",
+        "code": "Z-03",
+        "name": "Tapovan Sadhugram North Sector",
+        "sector": "Tapovan",
+        "description": "Akhada camp staging and northern riverfront corridor (Demonstration Polygon).",
+        "capacity": 350000,
+        "responsibleDepartment": "Tapovan Mela Administration",
+        "isSimulated": true,
+        "verificationStatus": "DEMONSTRATION_ONLY"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [73.8112, 20.0108],
+          [73.8178, 20.0124],
+          [73.8254, 20.0102],
+          [73.8270, 20.0042],
+          [73.8245, 19.9988],
+          [73.8165, 19.9984],
+          [73.8104, 20.0018],
+          [73.8112, 20.0108]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "Z-04",
+        "code": "Z-04",
+        "name": "Sadhugram East & Shahi Marg",
+        "sector": "Tapovan",
+        "description": "Procession holding zones and eastern arterial approach (Demonstration Polygon).",
+        "capacity": 320000,
+        "responsibleDepartment": "Shahi Snan Procession Directorate",
+        "isSimulated": true,
+        "verificationStatus": "DEMONSTRATION_ONLY"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [73.8268, 20.0048],
+          [73.8355, 20.0056],
+          [73.8428, 20.0018],
+          [73.8435, 19.9942],
+          [73.8382, 19.9898],
+          [73.8282, 19.9910],
+          [73.8255, 19.9978],
+          [73.8268, 20.0048]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "Z-05",
+        "code": "Z-05",
+        "name": "Nashik Road Transit & Rail Hub",
+        "sector": "South Transit",
+        "description": "Primary railway arrival/departure dispersal zone and shuttle staging (Demonstration Polygon).",
+        "capacity": 190000,
+        "responsibleDepartment": "Transit & Traffic Control Wing",
+        "isSimulated": true,
+        "verificationStatus": "DEMONSTRATION_ONLY"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [73.8315, 19.9548],
+          [73.8408, 19.9574],
+          [73.8505, 19.9546],
+          [73.8518, 19.9462],
+          [73.8465, 19.9408],
+          [73.8355, 19.9412],
+          [73.8305, 19.9478],
+          [73.8315, 19.9548]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "Z-06",
+        "code": "Z-06",
+        "name": "Gangapur Holding & West Parking",
+        "sector": "West Approach",
+        "description": "Western vehicle holding grounds and pilgrim rest camps (Demonstration Polygon).",
+        "capacity": 175000,
+        "responsibleDepartment": "West Perimeter Traffic Police",
+        "isSimulated": true,
+        "verificationStatus": "DEMONSTRATION_ONLY"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [73.7385, 20.0195],
+          [73.7468, 20.0226],
+          [73.7575, 20.0205],
+          [73.7592, 20.0132],
+          [73.7542, 20.0082],
+          [73.7425, 20.0088],
+          [73.7376, 20.0138],
+          [73.7385, 20.0195]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "Z-07",
+        "code": "Z-07",
+        "name": "Trimbakeshwar & Kushavarta Core",
+        "sector": "Trimbakeshwar",
+        "description": "Sacred Kushavarta Kund and Trimbakeshwar Jyotirlinga queue zone (Demonstration Polygon).",
+        "capacity": 160000,
+        "responsibleDepartment": "Trimbakeshwar Special Operations Command",
+        "isSimulated": true,
+        "verificationStatus": "DEMONSTRATION_ONLY"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [73.5222, 19.9374],
+          [73.5295, 19.9398],
+          [73.5382, 19.9380],
+          [73.5398, 19.9312],
+          [73.5356, 19.9255],
+          [73.5262, 19.9258],
+          [73.5218, 19.9316],
+          [73.5222, 19.9374]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "Z-08",
+        "code": "Z-08",
+        "name": "Trimbak-Nashik Mahamarg Corridor",
+        "sector": "Inter-City Link",
+        "description": "High-volume pilgrim transit corridor linking Nashik and Trimbakeshwar (Demonstration Polygon).",
+        "capacity": 140000,
+        "responsibleDepartment": "Highway Patrol & Shuttle Operations",
+        "isSimulated": true,
+        "verificationStatus": "DEMONSTRATION_ONLY"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [73.6365, 19.9718],
+          [73.6535, 19.9752],
+          [73.6718, 19.9732],
+          [73.6735, 19.9652],
+          [73.6588, 19.9602],
+          [73.6402, 19.9615],
+          [73.6352, 19.9668],
+          [73.6365, 19.9718]
+        ]]
+      }
+    }
+  ]
+}

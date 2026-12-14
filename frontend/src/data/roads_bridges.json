@@ -1,0 +1,110 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "title": "MAHAKUMBH INTELLIGENCE Demonstration Roads, Bridges & Crowd Movement Corridors",
+    "isSimulated": true,
+    "verificationStatus": "DEMONSTRATION_ONLY"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "RB-01",
+        "name": "Godavari Riverfront Bridge Axis (Demo)",
+        "kind": "bridge",
+        "status": "restricted_pedestrian",
+        "isSimulated": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [73.7858, 20.0092],
+          [73.7896, 20.0080],
+          [73.7934, 20.0072],
+          [73.7995, 20.0068]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "RB-02",
+        "name": "Panchavati to Tapovan Shahi Marg (Demo)",
+        "kind": "arterial_road",
+        "status": "one_way_procession",
+        "isSimulated": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [73.7995, 20.0068],
+          [73.8065, 20.0055],
+          [73.8142, 20.0040],
+          [73.8225, 20.0012],
+          [73.8315, 19.9970]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "RB-03",
+        "name": "Nashik-Trimbakeshwar Mahamarg (Demo)",
+        "kind": "highway",
+        "status": "shuttle_priority",
+        "isSimulated": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [73.7845, 20.0040],
+          [73.7520, 19.9965],
+          [73.7200, 19.9880],
+          [73.6860, 19.9785],
+          [73.6540, 19.9675],
+          [73.5950, 19.9480],
+          [73.5370, 19.9335]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "RB-04",
+        "name": "Nashik Road Transit Feeder (Demo)",
+        "kind": "feeder_road",
+        "status": "active",
+        "isSimulated": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [73.8405, 19.9488],
+          [73.8382, 19.9610],
+          [73.8350, 19.9740],
+          [73.8325, 19.9860],
+          [73.8295, 19.9970]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "RB-05",
+        "name": "Gangapur Western Ring Approach (Demo)",
+        "kind": "arterial_road",
+        "status": "active",
+        "isSimulated": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [73.7485, 20.0152],
+          [73.7625, 20.0130],
+          [73.7760, 20.0102],
+          [73.7858, 20.0092]
+        ]
+      }
+    }
+  ]
+}
