@@ -5,6 +5,17 @@ import { apiFetch, getStoredToken, setStoredToken } from '@/services/api';
 import { AlertItem, AuthUser } from '@/types';
 
 const WS_URL = process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:4000/ws';
+const THEME_KEY = 'kumbh360_theme_mode';
+
+export type ThemeMode = 'auto' | 'white' | 'obsidian';
+export type ResolvedTheme = 'white' | 'obsidian';
+
+export function resolveThemeForHour(mode: ThemeMode, hour = new Date().getHours()): ResolvedTheme {
+  if (mode === 'white') return 'white';
+  if (mode === 'obsidian') return 'obsidian';
+  // Morning/Day (06:00 - 18:59) -> White, Night (19:00 - 05:59) -> Obsidian
+  return hour >= 6 && hour < 19 ? 'white' : 'obsidian';
+}
 
 export interface ToastNotice {
   id: string;
@@ -26,6 +37,9 @@ interface CommandContextValue {
   refreshNotifications: () => Promise<void>;
   toasts: ToastNotice[];
   dismissToast: (id: string) => void;
+  themeMode: ThemeMode;
+  resolvedTheme: ResolvedTheme;
+  setThemeMode: (mode: ThemeMode) => void;
 }
 
 const CommandContext = createContext<CommandContextValue | null>(null);
@@ -38,7 +52,60 @@ export function CommandProvider({ children }: { children: React.ReactNode }) {
   const [telemetryTick, setTelemetryTick] = useState(0);
   const [notifications, setNotifications] = useState<AlertItem[]>([]);
   const [toasts, setToasts] = useState<ToastNotice[]>([]);
+  const [themeMode, setThemeModeState] = useState<ThemeMode>('auto');
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
+    resolveThemeForHour('auto'),
+  );
   const wsRef = useRef<WebSocket | null>(null);
+
+  const applyDomTheme = useCallback((resolved: ResolvedTheme) => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    root.setAttribute('data-theme', resolved);
+    if (resolved === 'obsidian') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const saved = localStorage.getItem(THEME_KEY) as ThemeMode | null;
+    const initialMode: ThemeMode =
+      saved === 'white' || saved === 'obsidian' || saved === 'auto' ? saved : 'auto';
+    setThemeModeState(initialMode);
+    const nextResolved = resolveThemeForHour(initialMode);
+    setResolvedTheme(nextResolved);
+    applyDomTheme(nextResolved);
+  }, [applyDomTheme]);
+
+  useEffect(() => {
+    const nextResolved = resolveThemeForHour(themeMode);
+    setResolvedTheme(nextResolved);
+    applyDomTheme(nextResolved);
+
+    if (themeMode !== 'auto') return;
+    const id = setInterval(() => {
+      const updated = resolveThemeForHour('auto');
+      setResolvedTheme(updated);
+      applyDomTheme(updated);
+    }, 60000);
+    return () => clearInterval(id);
+  }, [themeMode, applyDomTheme]);
+
+  const setThemeMode = useCallback(
+    (mode: ThemeMode) => {
+      setThemeModeState(mode);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(THEME_KEY, mode);
+      }
+      const next = resolveThemeForHour(mode);
+      setResolvedTheme(next);
+      applyDomTheme(next);
+    },
+    [applyDomTheme],
+  );
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -84,7 +151,6 @@ export function CommandProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      // Direct entry without login screen: auto-authenticate default demo commander session
       try {
         await login('superadmin', 'KumbhAdmin@2027');
       } catch {
@@ -229,6 +295,9 @@ export function CommandProvider({ children }: { children: React.ReactNode }) {
         refreshNotifications,
         toasts,
         dismissToast,
+        themeMode,
+        resolvedTheme,
+        setThemeMode,
       }}
     >
       {children}

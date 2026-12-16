@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import { apiFetch } from '@/services/api';
 import { useCommand } from '@/context/CommandContext';
+import { getChartPalette } from '@/lib/chartTheme';
 import { DensityBadge, SimulatedTag } from '@/components/ui/Badges';
 import { DensityThresholds } from '@/types';
 
@@ -52,7 +53,8 @@ interface DensityResponse {
 }
 
 export default function DensityPage() {
-  const { telemetryTick, hasPermission } = useCommand();
+  const { telemetryTick, hasPermission, resolvedTheme } = useCommand();
+  const chart = getChartPalette(resolvedTheme);
   const [data, setData] = useState<DensityResponse | null>(null);
   const [thresholds, setThresholds] = useState<DensityThresholds | null>(null);
   const [saving, setSaving] = useState(false);
@@ -193,21 +195,14 @@ export default function DensityPage() {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={historySeries}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
-                <XAxis dataKey="time" stroke="#707070" tick={{ fontSize: 10 }} />
-                <YAxis stroke="#707070" tick={{ fontSize: 10 }} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#111111',
-                    borderColor: '#303030',
-                    fontSize: '12px',
-                    color: '#ffffff',
-                  }}
-                />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis dataKey="time" stroke={chart.axis} tick={{ fontSize: 10 }} />
+                <YAxis stroke={chart.axis} tick={{ fontSize: 10 }} />
+                <Tooltip contentStyle={chart.tooltipStyle} />
                 <Line
                   type="monotone"
                   dataKey="avgDensity"
-                  stroke="#ffffff"
+                  stroke={chart.primaryStroke}
                   strokeWidth={2}
                   dot={false}
                   name="Avg Density (pax/m²)"

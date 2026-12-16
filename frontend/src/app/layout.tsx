@@ -13,10 +13,15 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var m=localStorage.getItem('kumbh360_theme_mode')||'auto';var h=new Date().getHours();var t=m==='white'?'white':m==='obsidian'?'obsidian':(h>=6&&h<19?'white':'obsidian');var el=document.documentElement;el.setAttribute('data-theme',t);if(t==='obsidian'){el.classList.add('dark');}else{el.classList.remove('dark');}}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
-      <body className="bg-navy-950 text-slate-200 antialiased">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="bg-mono-black text-mono-text antialiased">
         <CommandProvider>
           <CommandShell>{children}</CommandShell>
         </CommandProvider>

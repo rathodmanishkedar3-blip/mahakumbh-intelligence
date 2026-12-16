@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import { apiFetch } from '@/services/api';
 import { useCommand } from '@/context/CommandContext';
+import { getChartPalette } from '@/lib/chartTheme';
 import { DensityBadge, KpiCard, SimulatedTag } from '@/components/ui/Badges';
 import { CommandMap } from '@/components/gis/CommandMap';
 
@@ -49,7 +50,8 @@ interface MovementResponse {
 }
 
 export default function MovementPage() {
-  const { telemetryTick } = useCommand();
+  const { telemetryTick, resolvedTheme } = useCommand();
+  const chart = getChartPalette(resolvedTheme);
   const [data, setData] = useState<MovementResponse | null>(null);
   const [sortField, setSortField] = useState<'flowRatePerMin' | 'velocityMps'>('flowRatePerMin');
   const [sortAsc, setSortAsc] = useState(false);
@@ -138,19 +140,12 @@ export default function MovementPage() {
           <div className="h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.zoneFlows}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
-                <XAxis dataKey="code" stroke="#707070" tick={{ fontSize: 10 }} />
-                <YAxis stroke="#707070" tick={{ fontSize: 10 }} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#111111',
-                    borderColor: '#303030',
-                    fontSize: '12px',
-                    color: '#ffffff',
-                  }}
-                />
-                <Bar dataKey="incomingRatePerHr" fill="#ffffff" name="Incoming /hr" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="outgoingRatePerHr" fill="#525252" name="Outgoing /hr" radius={[2, 2, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis dataKey="code" stroke={chart.axis} tick={{ fontSize: 10 }} />
+                <YAxis stroke={chart.axis} tick={{ fontSize: 10 }} />
+                <Tooltip contentStyle={chart.tooltipStyle} />
+                <Bar dataKey="incomingRatePerHr" fill={chart.primaryStroke} name="Incoming /hr" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="outgoingRatePerHr" fill={chart.barMuted} name="Outgoing /hr" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

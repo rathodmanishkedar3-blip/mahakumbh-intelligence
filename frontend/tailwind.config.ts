@@ -1,6 +1,7 @@
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
+  darkMode: 'class',
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -10,16 +11,16 @@ const config: Config = {
     extend: {
       colors: {
         mono: {
-          black: '#080808',
-          secondary: '#111111',
-          card: '#171717',
-          elevated: '#202020',
-          border: '#303030',
-          white: '#FFFFFF',
-          text: '#E8E8E8',
-          grey: '#A0A0A0',
-          muted: '#707070',
-          light: '#F5F5F5',
+          black: 'var(--mono-black)',
+          secondary: 'var(--mono-secondary)',
+          card: 'var(--mono-card)',
+          elevated: 'var(--mono-elevated)',
+          border: 'var(--mono-border)',
+          white: 'var(--mono-white)',
+          text: 'var(--mono-text)',
+          grey: 'var(--mono-grey)',
+          muted: 'var(--mono-muted)',
+          light: 'var(--mono-light)',
         },
       },
       fontFamily: {

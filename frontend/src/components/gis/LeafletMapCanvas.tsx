@@ -355,16 +355,16 @@ export default function LeafletMapCanvas({
         const p = (feat.properties || {}) as Record<string, any>;
         layer.bindPopup(
           `<div style="min-width:225px;font-size:12px;">
-            <div style="font-family:monospace;font-size:10px;color:#22d3ee;margin-bottom:3px;">SIMULATED ZONE • ${p.code}</div>
-            <div style="font-weight:600;color:#ffffff;font-size:13px;">${p.name}</div>
-            <div style="color:#a0a0a0;font-size:11px;margin-top:2px;">Sector: ${p.sector}</div>
-            <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11px;background:#171717;border:1px solid #303030;padding:6px;border-radius:4px;">
-              <div>Pop: <b style="color:#fff">${Number(p.currentPopulation).toLocaleString()}</b></div>
-              <div>Cap: <b style="color:#fff">${Number(p.capacity).toLocaleString()}</b></div>
-              <div>Occupancy: <b style="color:#fff">${p.occupancyPct}%</b></div>
-              <div>Density: <b style="color:#fff">${p.densityPerSqm} pax/m²</b></div>
+            <div style="font-family:monospace;font-size:10px;color:#0284c7;margin-bottom:3px;">SIMULATED ZONE • ${p.code}</div>
+            <div style="font-weight:600;color:var(--mono-white);font-size:13px;">${p.name}</div>
+            <div style="color:var(--mono-grey);font-size:11px;margin-top:2px;">Sector: ${p.sector}</div>
+            <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11px;background:var(--mono-secondary);border:1px solid var(--mono-border);padding:6px;border-radius:4px;">
+              <div>Pop: <b style="color:var(--mono-white)">${Number(p.currentPopulation).toLocaleString()}</b></div>
+              <div>Cap: <b style="color:var(--mono-white)">${Number(p.capacity).toLocaleString()}</b></div>
+              <div>Occupancy: <b style="color:var(--mono-white)">${p.occupancyPct}%</b></div>
+              <div>Density: <b style="color:var(--mono-white)">${p.densityPerSqm} pax/m²</b></div>
             </div>
-            <div style="margin-top:6px;font-size:10px;color:#707070;">Source: ${p.dataSource} (${Math.round(Number(p.confidence) * 100)}% conf.)</div>
+            <div style="margin-top:6px;font-size:10px;color:var(--mono-muted);">Source: ${p.dataSource} (${Math.round(Number(p.confidence) * 100)}% conf.)</div>
           </div>`,
         );
         layer.on('mouseover', () => {
@@ -410,9 +410,9 @@ export default function LeafletMapCanvas({
         const p = (feat.properties || {}) as Record<string, any>;
         layer.bindPopup(
           `<div style="font-size:12px;">
-            <div style="font-family:monospace;font-size:10px;color:#818cf8;">INFRASTRUCTURE AXIS (DEMO)</div>
-            <div style="font-weight:600;color:#ffffff;margin-top:2px;">${p.name}</div>
-            <div style="color:#a0a0a0;font-size:11px;margin-top:3px;">Type: ${p.kind} • Status: ${p.status}</div>
+            <div style="font-family:monospace;font-size:10px;color:#4f46e5;">INFRASTRUCTURE AXIS (DEMO)</div>
+            <div style="font-weight:600;color:var(--mono-white);margin-top:2px;">${p.name}</div>
+            <div style="color:var(--mono-grey);font-size:11px;margin-top:3px;">Type: ${p.kind} • Status: ${p.status}</div>
           </div>`,
         );
       },
@@ -436,8 +436,8 @@ export default function LeafletMapCanvas({
 
       line.bindPopup(
         `<div style="font-size:12px;">
-          <div style="font-family:monospace;font-size:10px;color:#fbbf24;">SIMULATED CROWD CORRIDOR</div>
-          <div style="font-weight:600;color:#ffffff;margin-top:2px;">${p.corridorName}</div>
+          <div style="font-family:monospace;font-size:10px;color:#d97706;">SIMULATED CROWD CORRIDOR</div>
+          <div style="font-weight:600;color:var(--mono-white);margin-top:2px;">${p.corridorName}</div>
           <div style="margin-top:5px;font-size:11px;">Flow: <b>${p.flowRatePerMin} pax/min</b> • Velocity: <b>${p.velocityMps} m/s</b></div>
           <div style="margin-top:2px;font-size:11px;">Congestion: <b style="text-transform:uppercase;color:${col}">${p.congestionLevel}</b></div>
         </div>`,
@@ -470,9 +470,9 @@ export default function LeafletMapCanvas({
       })
         .bindPopup(
           `<div style="font-size:12px;">
-            <div style="font-family:monospace;font-size:10px;color:#22c55e;">ENTRY / EXIT GATE (DEMO)</div>
-            <div style="font-weight:600;color:#ffffff;">${p.name}</div>
-            <div style="color:#a0a0a0;font-size:11px;margin-top:2px;">${p.address}</div>
+            <div style="font-family:monospace;font-size:10px;color:#16a34a;">ENTRY / EXIT GATE (DEMO)</div>
+            <div style="font-weight:600;color:var(--mono-white);">${p.name}</div>
+            <div style="color:var(--mono-grey);font-size:11px;margin-top:2px;">${p.address}</div>
           </div>`,
         )
         .addTo(groups.gates);
@@ -497,13 +497,13 @@ export default function LeafletMapCanvas({
         .bindPopup(
           `<div style="min-width:215px;font-size:12px;">
             <div style="font-family:monospace;font-size:10px;color:${col};margin-bottom:3px;">DEMO FACILITY • ${cat.replace('_', ' ').toUpperCase()}</div>
-            <div style="font-weight:600;color:#ffffff;">${p.name}</div>
-            <div style="color:#a0a0a0;font-size:11px;margin-top:2px;">${p.address}</div>
-            <div style="margin-top:6px;display:flex;justify-content:space-between;font-size:11px;border-top:1px solid #303030;padding-top:5px;">
-              <span>Zone: <b style="color:#fff">${p.zoneId || 'N/A'}</b></span>
+            <div style="font-weight:600;color:var(--mono-white);">${p.name}</div>
+            <div style="color:var(--mono-grey);font-size:11px;margin-top:2px;">${p.address}</div>
+            <div style="margin-top:6px;display:flex;justify-content:space-between;font-size:11px;border-top:1px solid var(--mono-border);padding-top:5px;">
+              <span>Zone: <b style="color:var(--mono-white)">${p.zoneId || 'N/A'}</b></span>
               <span>Status: <b style="text-transform:uppercase">${p.status}</b></span>
             </div>
-            ${p.contactInfo ? `<div style="margin-top:4px;font-size:10px;color:#707070;">${p.contactInfo}</div>` : ''}
+            ${p.contactInfo ? `<div style="margin-top:4px;font-size:10px;color:var(--mono-muted);">${p.contactInfo}</div>` : ''}
           </div>`,
         )
         .addTo(groups.locations);
@@ -529,10 +529,10 @@ export default function LeafletMapCanvas({
         .bindPopup(
           `<div style="min-width:220px;font-size:12px;">
             <div style="font-family:monospace;font-size:10px;color:${col};margin-bottom:3px;">SIMULATED INCIDENT • ${String(p.severity).toUpperCase()}</div>
-            <div style="font-weight:600;color:#ffffff;">${p.title}</div>
-            <div style="color:#e8e8e8;font-size:11px;margin-top:4px;">Location: ${p.locationName}</div>
-            <div style="color:#a0a0a0;font-size:11px;margin-top:2px;">Unit: ${p.respondingUnit}</div>
-            <div style="color:#a0a0a0;font-size:10px;font-family:monospace;margin-top:4px;">Status: ${String(p.status).toUpperCase()}</div>
+            <div style="font-weight:600;color:var(--mono-white);">${p.title}</div>
+            <div style="color:var(--mono-text);font-size:11px;margin-top:4px;">Location: ${p.locationName}</div>
+            <div style="color:var(--mono-grey);font-size:11px;margin-top:2px;">Unit: ${p.respondingUnit}</div>
+            <div style="color:var(--mono-muted);font-size:10px;font-family:monospace;margin-top:4px;">Status: ${String(p.status).toUpperCase()}</div>
           </div>`,
         )
         .addTo(groups.incidents);

@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import { apiFetch } from '@/services/api';
 import { useCommand } from '@/context/CommandContext';
+import { getChartPalette } from '@/lib/chartTheme';
 import { DensityBadge, KpiCard, SimulatedTag, TablePagination } from '@/components/ui/Badges';
 import { CommandMap } from '@/components/gis/CommandMap';
 
@@ -57,7 +58,8 @@ interface PopulationResponse {
 type SortKey = 'code' | 'estimatedPopulation' | 'capacity' | 'occupancyPct';
 
 export default function PopulationPage() {
-  const { telemetryTick } = useCommand();
+  const { telemetryTick, resolvedTheme } = useCommand();
+  const chart = getChartPalette(resolvedTheme);
   const [selectedZone, setSelectedZone] = useState<string>('all');
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('occupancyPct');
@@ -204,24 +206,17 @@ export default function PopulationPage() {
           <div className="h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={trendData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
-                <XAxis dataKey="time" stroke="#707070" tick={{ fontSize: 10 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis dataKey="time" stroke={chart.axis} tick={{ fontSize: 10 }} />
                 <YAxis
-                  stroke="#707070"
+                  stroke={chart.axis}
                   tick={{ fontSize: 10 }}
                   tickFormatter={(v) => `${Math.round(v / 1000)}k`}
                 />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#111111',
-                    borderColor: '#303030',
-                    fontSize: '12px',
-                    color: '#ffffff',
-                  }}
-                />
-                <Area type="monotone" dataKey="population" stroke="#ffffff" fill="#ffffff1a" name="Est. Population" />
-                <Area type="monotone" dataKey="incoming" stroke="#a0a0a0" fill="#a0a0a014" name="Incoming /hr" />
-                <Area type="monotone" dataKey="outgoing" stroke="#707070" fill="#70707010" name="Outgoing /hr" />
+                <Tooltip contentStyle={chart.tooltipStyle} />
+                <Area type="monotone" dataKey="population" stroke={chart.primaryStroke} fill={`${chart.primaryStroke}1a`} name="Est. Population" />
+                <Area type="monotone" dataKey="incoming" stroke={chart.secondaryStroke} fill={`${chart.secondaryStroke}14`} name="Incoming /hr" />
+                <Area type="monotone" dataKey="outgoing" stroke={chart.mutedStroke} fill={`${chart.mutedStroke}10`} name="Outgoing /hr" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

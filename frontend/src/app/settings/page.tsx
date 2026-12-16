@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Database, Play, Radio, Save, Settings } from 'lucide-react';
+import { Clock, Database, Moon, Play, Radio, Save, Settings, Sun } from 'lucide-react';
 import { apiFetch } from '@/services/api';
-import { useCommand } from '@/context/CommandContext';
+import { ThemeMode, useCommand } from '@/context/CommandContext';
 import { SimulatedTag } from '@/components/ui/Badges';
 
 interface SettingsResponse {
@@ -20,7 +20,7 @@ interface SettingsResponse {
 }
 
 export default function SettingsPage() {
-  const { hasPermission } = useCommand();
+  const { hasPermission, themeMode, resolvedTheme, setThemeMode } = useCommand();
   const [data, setData] = useState<SettingsResponse | null>(null);
   const [simCfg, setSimCfg] = useState({
     enabled: true,
@@ -85,6 +85,56 @@ export default function SettingsPage() {
         <p className="mt-0.5 text-xs text-mono-grey">
           Manage telemetry simulation intervals, persistence runtime, and authorized feed adapter readiness.
         </p>
+      </div>
+
+      {/* Theme Appearance Selector */}
+      <div className="enterprise-card rounded-md p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-mono-border pb-3">
+          <div>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-mono-white">
+              Display Theme (Morning White / Night Obsidian)
+            </h2>
+            <p className="mt-0.5 text-[11px] text-mono-grey">
+              Auto mode switches to White during morning/day (06:00–18:59) and Obsidian at night (19:00–05:59).
+            </p>
+          </div>
+          <span className="rounded border border-mono-border bg-mono-secondary px-2 py-0.5 font-mono text-[10px] uppercase text-mono-grey">
+            Active: {resolvedTheme}
+          </span>
+        </div>
+        <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+          {(
+            [
+              { id: 'auto', label: 'Auto (Morning / Night)', desc: 'White 06:00–19:00 • Obsidian 19:00–06:00', icon: Clock },
+              { id: 'white', label: 'White', desc: 'Crisp high-contrast daylight enterprise UI', icon: Sun },
+              { id: 'obsidian', label: 'Obsidian', desc: 'Deep #080808 night command center UI', icon: Moon },
+            ] as Array<{ id: ThemeMode; label: string; desc: string; icon: React.ComponentType<{ className?: string }> }>
+          ).map((opt) => {
+            const Icon = opt.icon;
+            const active = themeMode === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setThemeMode(opt.id)}
+                className={`rounded-md border p-3 text-left transition ${
+                  active
+                    ? 'border-mono-white bg-mono-elevated'
+                    : 'border-mono-border bg-mono-secondary hover:border-mono-grey'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-xs font-semibold text-mono-white">
+                    <Icon className="h-3.5 w-3.5" />
+                    {opt.label}
+                  </span>
+                  {active && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
+                </div>
+                <p className="mt-1 text-[11px] text-mono-grey">{opt.desc}</p>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

@@ -16,6 +16,7 @@ import {
 } from 'recharts';
 import { apiFetch, downloadCsvReport } from '@/services/api';
 import { useCommand } from '@/context/CommandContext';
+import { getChartPalette } from '@/lib/chartTheme';
 import { SimulatedTag } from '@/components/ui/Badges';
 
 interface AnalyticsResponse {
@@ -49,7 +50,8 @@ const SEVERITY_COLORS: Record<string, string> = {
 };
 
 export default function AnalyticsPage() {
-  const { telemetryTick } = useCommand();
+  const { telemetryTick, resolvedTheme } = useCommand();
+  const chart = getChartPalette(resolvedTheme);
   const [data, setData] = useState<AnalyticsResponse | null>(null);
   const [zoneFilter, setZoneFilter] = useState('all');
   const [fromDate, setFromDate] = useState('');
@@ -198,22 +200,15 @@ export default function AnalyticsPage() {
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={hourlyData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
-                <XAxis dataKey="time" stroke="#707070" tick={{ fontSize: 10 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis dataKey="time" stroke={chart.axis} tick={{ fontSize: 10 }} />
                 <YAxis
-                  stroke="#707070"
+                  stroke={chart.axis}
                   tick={{ fontSize: 10 }}
                   tickFormatter={(v) => `${Math.round(v / 1000)}k`}
                 />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#111111',
-                    borderColor: '#303030',
-                    fontSize: '12px',
-                    color: '#ffffff',
-                  }}
-                />
-                <Area type="monotone" dataKey="population" stroke="#ffffff" fill="#ffffff1a" name="Population" />
+                <Tooltip contentStyle={chart.tooltipStyle} />
+                <Area type="monotone" dataKey="population" stroke={chart.primaryStroke} fill={`${chart.primaryStroke}1a`} name="Population" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -229,22 +224,15 @@ export default function AnalyticsPage() {
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.dailyEstimates}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
-                <XAxis dataKey="day" stroke="#707070" tick={{ fontSize: 10 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis dataKey="day" stroke={chart.axis} tick={{ fontSize: 10 }} />
                 <YAxis
-                  stroke="#707070"
+                  stroke={chart.axis}
                   tick={{ fontSize: 10 }}
                   tickFormatter={(v) => `${Math.round(v / 1000)}k`}
                 />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#111111',
-                    borderColor: '#303030',
-                    fontSize: '12px',
-                    color: '#ffffff',
-                  }}
-                />
-                <Bar dataKey="visitors" fill="#e8e8e8" name="Simulated Visitors" radius={[2, 2, 0, 0]} />
+                <Tooltip contentStyle={chart.tooltipStyle} />
+                <Bar dataKey="visitors" fill={chart.primaryStroke} name="Simulated Visitors" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -260,18 +248,11 @@ export default function AnalyticsPage() {
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.zoneComparison}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
-                <XAxis dataKey="code" stroke="#707070" tick={{ fontSize: 10 }} />
-                <YAxis stroke="#707070" tick={{ fontSize: 10 }} domain={[0, 100]} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#111111',
-                    borderColor: '#303030',
-                    fontSize: '12px',
-                    color: '#ffffff',
-                  }}
-                />
-                <Bar dataKey="occupancyPct" fill="#a0a0a0" name="Occupancy %" radius={[2, 2, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis dataKey="code" stroke={chart.axis} tick={{ fontSize: 10 }} />
+                <YAxis stroke={chart.axis} tick={{ fontSize: 10 }} domain={[0, 100]} />
+                <Tooltip contentStyle={chart.tooltipStyle} />
+                <Bar dataKey="occupancyPct" fill={chart.barMid} name="Occupancy %" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -287,33 +268,19 @@ export default function AnalyticsPage() {
           <div className="grid h-60 grid-cols-2 gap-3">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.incidentFrequency}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
-                <XAxis dataKey="type" stroke="#707070" tick={{ fontSize: 9 }} />
-                <YAxis stroke="#707070" tick={{ fontSize: 10 }} allowDecimals={false} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#111111',
-                    borderColor: '#303030',
-                    fontSize: '12px',
-                    color: '#ffffff',
-                  }}
-                />
-                <Bar dataKey="count" fill="#e8e8e8" name="Incidents" />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis dataKey="type" stroke={chart.axis} tick={{ fontSize: 9 }} />
+                <YAxis stroke={chart.axis} tick={{ fontSize: 10 }} allowDecimals={false} />
+                <Tooltip contentStyle={chart.tooltipStyle} />
+                <Bar dataKey="count" fill={chart.primaryStroke} name="Incidents" />
               </BarChart>
             </ResponsiveContainer>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.alertSeverityBreakdown}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
-                <XAxis dataKey="severity" stroke="#707070" tick={{ fontSize: 10 }} />
-                <YAxis stroke="#707070" tick={{ fontSize: 10 }} allowDecimals={false} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#111111',
-                    borderColor: '#303030',
-                    fontSize: '12px',
-                    color: '#ffffff',
-                  }}
-                />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis dataKey="severity" stroke={chart.axis} tick={{ fontSize: 10 }} />
+                <YAxis stroke={chart.axis} tick={{ fontSize: 10 }} allowDecimals={false} />
+                <Tooltip contentStyle={chart.tooltipStyle} />
                 <Bar dataKey="count" name="Alerts">
                   {data.alertSeverityBreakdown.map((e) => (
                     <Cell key={e.severity} fill={SEVERITY_COLORS[e.severity] || '#a0a0a0'} />

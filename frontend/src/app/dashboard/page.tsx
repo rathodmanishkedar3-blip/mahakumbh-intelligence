@@ -26,6 +26,7 @@ import {
 } from 'recharts';
 import { apiFetch } from '@/services/api';
 import { useCommand } from '@/context/CommandContext';
+import { getChartPalette } from '@/lib/chartTheme';
 import { CommandMap } from '@/components/gis/CommandMap';
 import {
   DensityBadge,
@@ -85,7 +86,8 @@ interface OverviewResponse {
 }
 
 export default function DashboardPage() {
-  const { telemetryTick } = useCommand();
+  const { telemetryTick, resolvedTheme } = useCommand();
+  const chart = getChartPalette(resolvedTheme);
   const [data, setData] = useState<OverviewResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -384,29 +386,22 @@ export default function DashboardPage() {
               <AreaChart data={trendChartData}>
                 <defs>
                   <linearGradient id="monoPopGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#ffffff" stopOpacity={0.22} />
-                    <stop offset="95%" stopColor="#ffffff" stopOpacity={0.01} />
+                    <stop offset="5%" stopColor={chart.primaryStroke} stopOpacity={0.22} />
+                    <stop offset="95%" stopColor={chart.primaryStroke} stopOpacity={0.01} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
-                <XAxis dataKey="time" stroke="#707070" tick={{ fontSize: 10 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis dataKey="time" stroke={chart.axis} tick={{ fontSize: 10 }} />
                 <YAxis
-                  stroke="#707070"
+                  stroke={chart.axis}
                   tick={{ fontSize: 10 }}
                   tickFormatter={(v) => `${Math.round(v / 1000)}k`}
                 />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#111111',
-                    borderColor: '#303030',
-                    fontSize: '12px',
-                    color: '#ffffff',
-                  }}
-                />
+                <Tooltip contentStyle={chart.tooltipStyle} />
                 <Area
                   type="monotone"
                   dataKey="population"
-                  stroke="#ffffff"
+                  stroke={chart.primaryStroke}
                   strokeWidth={1.75}
                   fill="url(#monoPopGrad)"
                   name="Simulated Visitors"
@@ -426,23 +421,16 @@ export default function DashboardPage() {
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={zoneCompareData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
-                <XAxis dataKey="code" stroke="#707070" tick={{ fontSize: 10 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis dataKey="code" stroke={chart.axis} tick={{ fontSize: 10 }} />
                 <YAxis
-                  stroke="#707070"
+                  stroke={chart.axis}
                   tick={{ fontSize: 10 }}
                   tickFormatter={(v) => `${Math.round(v / 1000)}k`}
                 />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#111111',
-                    borderColor: '#303030',
-                    fontSize: '12px',
-                    color: '#ffffff',
-                  }}
-                />
-                <Bar dataKey="population" fill="#e8e8e8" name="Simulated Pop" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="capacity" fill="#303030" name="Capacity" radius={[2, 2, 0, 0]} />
+                <Tooltip contentStyle={chart.tooltipStyle} />
+                <Bar dataKey="population" fill={chart.primaryStroke} name="Simulated Pop" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="capacity" fill={chart.barMuted} name="Capacity" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -458,17 +446,10 @@ export default function DashboardPage() {
           <div className="h-40">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.densityDistribution} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
-                <XAxis type="number" stroke="#707070" tick={{ fontSize: 10 }} allowDecimals={false} />
-                <YAxis type="category" dataKey="level" stroke="#a0a0a0" tick={{ fontSize: 10 }} width={64} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#111111',
-                    borderColor: '#303030',
-                    fontSize: '12px',
-                    color: '#ffffff',
-                  }}
-                />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis type="number" stroke={chart.axis} tick={{ fontSize: 10 }} allowDecimals={false} />
+                <YAxis type="category" dataKey="level" stroke={chart.secondaryStroke} tick={{ fontSize: 10 }} width={64} />
+                <Tooltip contentStyle={chart.tooltipStyle} />
                 <Bar dataKey="count" name="Zones" radius={[0, 2, 2, 0]}>
                   {data.densityDistribution.map((entry) => (
                     <Cell key={entry.level} fill={monoDensityColors[entry.level] || '#a0a0a0'} />

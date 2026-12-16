@@ -8,6 +8,7 @@ import {
   BarChart3,
   Bell,
   ChevronRight,
+  Clock,
   Compass,
   Flame,
   Gauge,
@@ -16,12 +17,14 @@ import {
   Map as MapIcon,
   MapPin,
   Menu,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Radio,
   Search,
   Settings,
   ShieldCheck,
+  Sun,
   Users,
   X,
 } from 'lucide-react';
@@ -84,6 +87,9 @@ export function CommandShell({ children }: { children: React.ReactNode }) {
     refreshNotifications,
     toasts,
     dismissToast,
+    themeMode,
+    resolvedTheme,
+    setThemeMode,
   } = useCommand();
 
   const ROLE_SWITCH_OPTIONS = [
@@ -360,10 +366,56 @@ export function CommandShell({ children }: { children: React.ReactNode }) {
             </select>
           </div>
 
-          {/* Right: System Status, Clock, Notifications, Profile */}
-          <div className="flex items-center gap-2.5">
+          {/* Right: Theme Mode, System Status, Clock, Notifications, Profile */}
+          <div className="flex items-center gap-2">
+            {/* Auto / White / Obsidian Theme Switcher */}
             <div
-              className="hidden sm:flex items-center gap-2 rounded border border-mono-border bg-mono-black px-2.5 py-1"
+              className="flex items-center overflow-hidden rounded border border-mono-border bg-mono-black"
+              title={`Theme: ${themeMode.toUpperCase()} (${resolvedTheme === 'white' ? 'Morning White' : 'Night Obsidian'})`}
+            >
+              <button
+                type="button"
+                onClick={() => setThemeMode('auto')}
+                title="Auto: White in morning (06:00–19:00), Obsidian at night"
+                className={`flex h-7 items-center gap-1 px-2 font-mono text-[10px] uppercase transition ${
+                  themeMode === 'auto'
+                    ? 'bg-mono-white font-semibold text-mono-black'
+                    : 'text-mono-grey hover:text-mono-white'
+                }`}
+              >
+                <Clock className="h-3 w-3" />
+                <span className="hidden sm:inline">Auto</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setThemeMode('white')}
+                title="White Theme (Daylight)"
+                className={`flex h-7 items-center gap-1 px-2 font-mono text-[10px] uppercase transition ${
+                  themeMode === 'white'
+                    ? 'bg-mono-white font-semibold text-mono-black'
+                    : 'text-mono-grey hover:text-mono-white'
+                }`}
+              >
+                <Sun className="h-3 w-3" />
+                <span className="hidden md:inline">White</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setThemeMode('obsidian')}
+                title="Obsidian Theme (Night)"
+                className={`flex h-7 items-center gap-1 px-2 font-mono text-[10px] uppercase transition ${
+                  themeMode === 'obsidian'
+                    ? 'bg-mono-white font-semibold text-mono-black'
+                    : 'text-mono-grey hover:text-mono-white'
+                }`}
+              >
+                <Moon className="h-3 w-3" />
+                <span className="hidden md:inline">Obsidian</span>
+              </button>
+            </div>
+
+            <div
+              className="hidden lg:flex items-center gap-2 rounded border border-mono-border bg-mono-black px-2.5 py-1"
               title={
                 lastTelemetryAt
                   ? `Last telemetry tick: ${new Date(lastTelemetryAt).toLocaleTimeString()}`

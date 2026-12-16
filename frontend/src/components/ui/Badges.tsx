@@ -16,9 +16,9 @@ export function SimulatedTag({ label = 'SIMULATED' }: { label?: string }) {
 export function DensityBadge({ level }: { level: DensityLevel | string }) {
   const map: Record<string, { label: string; dot: string; text: string }> = {
     low: { label: 'LOW', dot: 'bg-emerald-500', text: 'text-mono-text' },
-    moderate: { label: 'MODERATE', dot: 'bg-amber-400', text: 'text-mono-text' },
-    high: { label: 'HIGH', dot: 'bg-amber-500', text: 'text-amber-300' },
-    critical: { label: 'CRITICAL', dot: 'bg-red-500', text: 'text-red-300' },
+    moderate: { label: 'MODERATE', dot: 'bg-amber-500', text: 'text-mono-text' },
+    high: { label: 'HIGH', dot: 'bg-amber-500', text: 'text-amber-700 dark:text-amber-300' },
+    critical: { label: 'CRITICAL', dot: 'bg-red-500', text: 'text-red-600 dark:text-red-300' },
   };
   const cfg = map[level] || map.low;
   return (
@@ -33,9 +33,9 @@ export function DensityBadge({ level }: { level: DensityLevel | string }) {
 
 export function SeverityBadge({ severity }: { severity: AlertSeverity | string }) {
   const map: Record<string, { dot: string; cls: string }> = {
-    critical: { dot: 'bg-red-500', cls: 'border-red-500/40 text-red-300' },
-    high: { dot: 'bg-amber-500', cls: 'border-amber-500/40 text-amber-300' },
-    medium: { dot: 'bg-amber-400', cls: 'border-mono-border text-mono-text' },
+    critical: { dot: 'bg-red-500', cls: 'border-red-500/40 text-red-600 dark:text-red-300' },
+    high: { dot: 'bg-amber-500', cls: 'border-amber-500/40 text-amber-700 dark:text-amber-300' },
+    medium: { dot: 'bg-amber-500', cls: 'border-mono-border text-mono-text' },
     normal: { dot: 'bg-mono-grey', cls: 'border-mono-border text-mono-grey' },
   };
   const cfg = map[severity] || map.normal;
@@ -51,10 +51,10 @@ export function SeverityBadge({ severity }: { severity: AlertSeverity | string }
 
 export function AlertStatusBadge({ status }: { status: AlertStatus | string }) {
   const map: Record<string, { dot: string; text: string }> = {
-    active: { dot: 'bg-red-500', text: 'text-red-300' },
-    acknowledged: { dot: 'bg-amber-400', text: 'text-amber-200' },
+    active: { dot: 'bg-red-500', text: 'text-red-600 dark:text-red-300' },
+    acknowledged: { dot: 'bg-amber-500', text: 'text-amber-700 dark:text-amber-200' },
     assigned: { dot: 'bg-mono-white', text: 'text-mono-white' },
-    resolved: { dot: 'bg-emerald-500', text: 'text-emerald-300' },
+    resolved: { dot: 'bg-emerald-500', text: 'text-emerald-700 dark:text-emerald-300' },
   };
   const cfg = map[status] || map.active;
   return (
@@ -69,11 +69,11 @@ export function AlertStatusBadge({ status }: { status: AlertStatus | string }) {
 
 export function IncidentStatusBadge({ status }: { status: IncidentStatus | string }) {
   const map: Record<string, { dot: string; text: string }> = {
-    open: { dot: 'bg-red-500', text: 'text-red-300' },
-    dispatched: { dot: 'bg-amber-500', text: 'text-amber-300' },
-    on_site: { dot: 'bg-amber-400', text: 'text-mono-white' },
+    open: { dot: 'bg-red-500', text: 'text-red-600 dark:text-red-300' },
+    dispatched: { dot: 'bg-amber-500', text: 'text-amber-700 dark:text-amber-300' },
+    on_site: { dot: 'bg-amber-500', text: 'text-mono-white' },
     contained: { dot: 'bg-mono-grey', text: 'text-mono-text' },
-    closed: { dot: 'bg-emerald-500', text: 'text-emerald-300' },
+    closed: { dot: 'bg-emerald-500', text: 'text-emerald-700 dark:text-emerald-300' },
   };
   const cfg = map[status] || map.open;
   return (
@@ -89,9 +89,9 @@ export function IncidentStatusBadge({ status }: { status: IncidentStatus | strin
 export function LocationStatusBadge({ status }: { status: LocationStatus | string }) {
   const map: Record<string, { dot: string; text: string }> = {
     operational: { dot: 'bg-emerald-500', text: 'text-mono-text' },
-    limited: { dot: 'bg-amber-400', text: 'text-amber-200' },
-    congested: { dot: 'bg-amber-500', text: 'text-amber-300' },
-    closed: { dot: 'bg-red-500', text: 'text-red-300' },
+    limited: { dot: 'bg-amber-500', text: 'text-amber-700 dark:text-amber-200' },
+    congested: { dot: 'bg-amber-500', text: 'text-amber-700 dark:text-amber-300' },
+    closed: { dot: 'bg-red-500', text: 'text-red-600 dark:text-red-300' },
   };
   const cfg = map[status] || map.operational;
   return (
@@ -123,13 +123,13 @@ export function KpiCard({
     statusDot === 'critical'
       ? 'bg-red-500'
       : statusDot === 'warning'
-      ? 'bg-amber-400'
+      ? 'bg-amber-500'
       : statusDot === 'healthy'
       ? 'bg-emerald-500'
       : 'bg-mono-grey';
 
   return (
-    <div className="enterprise-card rounded-md p-4 transition-colors hover:border-[#404040]">
+    <div className="enterprise-card rounded-md p-4 transition-colors hover:border-mono-grey">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-mono-grey">
           {statusDot && <span className={`h-1.5 w-1.5 rounded-full ${dotCls}`} />}
