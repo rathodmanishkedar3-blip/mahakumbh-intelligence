@@ -18,6 +18,7 @@ import { apiFetch, downloadCsvReport } from '@/services/api';
 import { useCommand } from '@/context/CommandContext';
 import { getChartPalette } from '@/lib/chartTheme';
 import { SimulatedTag } from '@/components/ui/Badges';
+import { DocumentIntelligencePanel } from '@/components/analytics/DocumentIntelligencePanel';
 
 interface AnalyticsResponse {
   demoMode: boolean;
@@ -291,6 +292,8 @@ export default function AnalyticsPage() {
           </div>
         </div>
       </div>
+
+      <DocumentIntelligencePanel />
     </div>
   );
 }

@@ -237,6 +237,72 @@ async function runTests() {
   assert.equal(csv.status, 200);
   assert(typeof csv.data === 'string' && csv.data.includes('DEMO MODE'));
 
+  // 9. Facilities 16-Category Directory, CSV Import/Export, Adapters
+  const facList = await injectRequest(app, 'GET', '/facilities', undefined, adminToken);
+  assert.equal(facList.status, 200);
+  assert(Array.isArray(facList.data.facilities) && facList.data.facilities.length >= 20);
+
+  const adapters = await injectRequest(app, 'GET', '/facilities/adapters', undefined, adminToken);
+  assert.equal(adapters.status, 200);
+  assert.equal(adapters.data.adapters.length, 6);
+
+  // 10. CITILINC Transport
+  const transport = await injectRequest(app, 'GET', '/transport', undefined, adminToken);
+  assert.equal(transport.status, 200);
+  assert(transport.data.stops.length >= 3);
+  assert(transport.data.routes.length >= 2);
+  assert(transport.data.officialChannels.website.includes('citilinc.nmc.gov.in'));
+
+  // 11. Citizen Incident Reports
+  const citList = await injectRequest(app, 'GET', '/citizen-reports', undefined, adminToken);
+  assert.equal(citList.status, 200);
+  assert(citList.data.reports.length >= 2);
+
+  const citCreate = await injectRequest(
+    app,
+    'POST',
+    '/citizen-reports',
+    {
+      reporterAlias: 'Automated Volunteer',
+      category: 'medical',
+      locationName: 'Ramkund Ghat Sector A',
+      title: 'Test Volunteer Medical Request',
+      description: 'Automated test citizen report submission',
+      zoneId: 'Z-01',
+    },
+    adminToken,
+  );
+  assert.equal(citCreate.status, 201);
+
+  // 12. Global Search & Documents
+  const gSearch = await injectRequest(app, 'GET', '/search?q=trauma', undefined, adminToken);
+  assert.equal(gSearch.status, 200);
+  assert(gSearch.data.results.length >= 1);
+
+  const docAna = await injectRequest(
+    app,
+    'POST',
+    '/documents/analyze',
+    {
+      fileName: 'ops-note.txt',
+      fileType: 'TXT',
+      content: 'Ramkund crowd threshold set to 85%. Medical Desk 108 stationed at Gate 1.',
+    },
+    adminToken,
+  );
+  assert.equal(docAna.status, 201);
+
+  // 13. Presentation 12-Slide Data, PPTX & Vector PDF Export
+  const presData = await injectRequest(app, 'GET', '/presentation/data', undefined, adminToken);
+  assert.equal(presData.status, 200);
+  assert.equal(presData.data.slides.length, 12);
+
+  const pptxRes = await injectRequest(app, 'GET', '/presentation/pptx', undefined, adminToken);
+  assert.equal(pptxRes.status, 200);
+  const pdfRes = await injectRequest(app, 'GET', '/presentation/pdf', undefined, adminToken);
+  assert.equal(pdfRes.status, 200);
+  assert(typeof pdfRes.data === 'string' && pdfRes.data.includes('%PDF-'));
+
   console.log('ALL BACKEND API INTEGRATION TESTS PASSED (100%)');
 }
 

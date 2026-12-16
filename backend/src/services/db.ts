@@ -186,5 +186,91 @@ function initSchema(db: DatabaseSync): void {
       updated_by TEXT,
       updated_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS facilities (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      category TEXT NOT NULL,
+      zone_id TEXT REFERENCES zones(id) ON DELETE SET NULL,
+      address TEXT NOT NULL,
+      latitude REAL NOT NULL,
+      longitude REAL NOT NULL,
+      status TEXT NOT NULL DEFAULT 'operational',
+      verification_status TEXT NOT NULL DEFAULT 'DEMONSTRATION_ONLY',
+      provenance TEXT NOT NULL DEFAULT 'SIMULATED_MELA_SEED',
+      contact TEXT,
+      hours TEXT,
+      meta_json TEXT NOT NULL DEFAULT '{}',
+      is_simulated INTEGER NOT NULL DEFAULT 1,
+      verified_at TEXT,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS citilinc_stops (
+      id TEXT PRIMARY KEY,
+      facility_id TEXT REFERENCES facilities(id) ON DELETE CASCADE,
+      stop_code TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      latitude REAL NOT NULL,
+      longitude REAL NOT NULL,
+      shelter INTEGER NOT NULL DEFAULT 0,
+      accessibility TEXT,
+      status TEXT NOT NULL DEFAULT 'operational',
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS citilinc_routes (
+      id TEXT PRIMARY KEY,
+      code TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      corridor TEXT NOT NULL,
+      frequency_note TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'active',
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS citilinc_route_stops (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      route_id TEXT NOT NULL REFERENCES citilinc_routes(id) ON DELETE CASCADE,
+      stop_id TEXT NOT NULL REFERENCES citilinc_stops(id) ON DELETE CASCADE,
+      sequence_order INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS citizen_incident_reports (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      category TEXT NOT NULL,
+      description TEXT NOT NULL,
+      zone_id TEXT REFERENCES zones(id) ON DELETE SET NULL,
+      location_name TEXT NOT NULL,
+      latitude REAL,
+      longitude REAL,
+      reporter_alias TEXT NOT NULL DEFAULT 'Anonymous Pilgrim/Volunteer',
+      status TEXT NOT NULL DEFAULT 'submitted',
+      assigned_unit TEXT,
+      is_simulated INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS documents_intelligence (
+      id TEXT PRIMARY KEY,
+      filename TEXT NOT NULL,
+      file_type TEXT NOT NULL,
+      byte_size INTEGER NOT NULL,
+      summary TEXT NOT NULL,
+      extracted_sections_json TEXT NOT NULL DEFAULT '[]',
+      uploaded_by TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS provider_adapters (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      domain TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'standby',
+      mode TEXT NOT NULL DEFAULT 'simulated_fallback',
+      last_sync_at TEXT
+    );
   `);
 }

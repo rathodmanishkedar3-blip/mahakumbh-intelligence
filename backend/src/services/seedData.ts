@@ -38,6 +38,7 @@ export function ensureSeeded(force = false): void {
   const db = getDb();
   const roleCount = (db.prepare('SELECT COUNT(*) as c FROM roles').get() as { c: number }).c;
   if (roleCount > 0 && !force) {
+    ensureExpansionSeeded();
     return;
   }
 
@@ -656,4 +657,204 @@ export function ensureSeeded(force = false): void {
     JSON.stringify({ zones: zonesGeo.features.length, locations: locsGeo.features.length, demoMode: true }),
     now,
   );
+
+  ensureExpansionSeeded();
+}
+
+export function ensureExpansionSeeded(): void {
+  const db = getDb();
+  const now = new Date().toISOString();
+
+  // 1. Ensure 7 Domain-Scoped RBAC Roles exist (alongside legacy role aliases)
+  const insertRole = db.prepare(
+    'INSERT OR IGNORE INTO roles (id, name, description, permissions_json, created_at) VALUES (?, ?, ?, ?, ?)',
+  );
+  const domainRoles = [
+    [
+      'infrastructure_admin',
+      'Infrastructure Admin',
+      'Manage all 16 facility categories, CSV bulk import, OSM Overpass sync, and verification.',
+      JSON.stringify(['dashboard:read', 'gis:read', 'facilities:write', 'locations:write', 'zones:write', 'analytics:export']),
+    ],
+    [
+      'transport_admin',
+      'Transport Admin',
+      'Manage CITILINC bus stops, shuttle routes, parking facilities, and GTFS/GPS adapters.',
+      JSON.stringify(['dashboard:read', 'gis:read', 'transport:write', 'facilities:write', 'movement:read']),
+    ],
+    [
+      'medical_admin',
+      'Medical Admin',
+      'Manage hospitals, emergency medical centres, ambulance triage posts, and medical alerts.',
+      JSON.stringify(['dashboard:read', 'gis:read', 'medical:write', 'facilities:write', 'alerts:write', 'incidents:write']),
+    ],
+    [
+      'accommodation_admin',
+      'Accommodation Admin',
+      'Manage hotels, guesthouses, lodges, dharamshalas, and pilgrim dining verification.',
+      JSON.stringify(['dashboard:read', 'gis:read', 'accommodation:write', 'facilities:write']),
+    ],
+    [
+      'security_admin',
+      'Security Admin',
+      'Manage police stations, assistance booths, women desks, citizen reports, and security alerts.',
+      JSON.stringify(['dashboard:read', 'gis:read', 'security:write', 'citizen_reports:write', 'alerts:write', 'incidents:write']),
+    ],
+  ];
+  for (const r of domainRoles) {
+    insertRole.run(r[0], r[1], r[2], r[3], now);
+  }
+
+  // Ensure domain role demo operators exist
+  const insertUser = db.prepare(`
+    INSERT OR IGNORE INTO users
+    (id, username, full_name, email, password_hash, role_id, department, assigned_zone_id, status, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const domainUsers = [
+    ['USR-006', 'infra_admin', 'Vikram Sawant (Demo)', 'infra@simhastha2027.demo', hashPassword('Infra@2027'), 'infrastructure_admin', 'Mela Infrastructure Engineering Wing', null, 'active'],
+    ['USR-007', 'transport_admin', 'Anjali Pawar (Demo)', 'transport@simhastha2027.demo', hashPassword('Transit@2027'), 'transport_admin', 'CITILINC & Mela Shuttle Ops', null, 'active'],
+    ['USR-008', 'medical_admin', 'Dr. Nilesh Gokhale (Demo)', 'medical@simhastha2027.demo', hashPassword('Medical@2027'), 'medical_admin', 'Mela Medical & Trauma Directorate', null, 'active'],
+    ['USR-009', 'accom_admin', 'Priya Deshpande (Demo)', 'accom@simhastha2027.demo', hashPassword('Accom@2027'), 'accommodation_admin', 'Pilgrim Hospitality & Dining Cell', null, 'active'],
+    ['USR-010', 'security_admin', 'ACP Rohit Shinde (Demo)', 'security@simhastha2027.demo', hashPassword('Security@2027'), 'security_admin', 'Nashik-Trimbak Police Command', null, 'active'],
+  ];
+  for (const u of domainUsers) {
+    insertUser.run(u[0], u[1], u[2], u[3], u[4], u[5], u[6], u[7], u[8], now);
+  }
+
+  // 2. Seed 16-Category Facilities + CITILINC Stops & Routes
+  const facCount = (db.prepare('SELECT COUNT(*) as c FROM facilities').get() as { c: number }).c;
+  if (facCount === 0) {
+    const facPath = path.join(env.geoDataDir, 'facilities16.json');
+    if (fs.existsSync(facPath)) {
+      const parsed = JSON.parse(fs.readFileSync(facPath, 'utf8')) as {
+        facilities: Array<any>;
+        citilincRoutes: Array<any>;
+      };
+      const insFac = db.prepare(`
+        INSERT OR IGNORE INTO facilities (
+          id, name, category, zone_id, address, latitude, longitude, status,
+          verification_status, provenance, contact, hours, meta_json, is_simulated, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+      `);
+      const insStop = db.prepare(`
+        INSERT OR IGNORE INTO citilinc_stops (
+          id, facility_id, stop_code, name, latitude, longitude, shelter, accessibility, status, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+
+      for (const f of parsed.facilities) {
+        insFac.run(
+          f.id,
+          f.name,
+          f.category,
+          f.zoneId || null,
+          f.address,
+          f.latitude,
+          f.longitude,
+          f.status || 'operational',
+          f.verificationStatus || 'DEMONSTRATION_ONLY',
+          f.provenance || 'SIMULATED_MELA_SEED',
+          f.contact ?? null,
+          f.hours ?? null,
+          JSON.stringify(f.meta || {}),
+          now,
+        );
+        if (f.category === 'citilinc_bus_stop') {
+          insStop.run(
+            `STOP-${f.id}`,
+            f.id,
+            `CT-${f.id.replace('FAC-', '')}`,
+            f.name,
+            f.latitude,
+            f.longitude,
+            f.meta?.shelter ? 1 : 0,
+            f.meta?.accessibility || 'Standard',
+            f.status || 'operational',
+            now,
+          );
+        }
+      }
+
+      const insRoute = db.prepare(`
+        INSERT OR IGNORE INTO citilinc_routes (id, code, name, corridor, frequency_note, status, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `);
+      const insRouteStop = db.prepare(`
+        INSERT INTO citilinc_route_stops (route_id, stop_id, sequence_order) VALUES (?, ?, ?)
+      `);
+
+      for (const r of parsed.citilincRoutes || []) {
+        insRoute.run(r.id, r.code, r.name, r.corridor, r.frequencyNote, r.status, now);
+        (r.stopIds || []).forEach((fid: string, idx: number) => {
+          const stopRow = db.prepare('SELECT id FROM citilinc_stops WHERE facility_id = ?').get(fid) as
+            | { id: string }
+            | undefined;
+          if (stopRow) {
+            insRouteStop.run(r.id, stopRow.id, idx + 1);
+          }
+        });
+      }
+    }
+  }
+
+  // 3. Seed Citizen Incident Reports
+  const citCount = (db.prepare('SELECT COUNT(*) as c FROM citizen_incident_reports').get() as { c: number }).c;
+  if (citCount === 0) {
+    const insCit = db.prepare(`
+      INSERT INTO citizen_incident_reports (
+        id, title, category, description, zone_id, location_name, latitude, longitude,
+        reporter_alias, status, assigned_unit, is_simulated, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+    `);
+    insCit.run(
+      'CIT-301',
+      '[SIMULATED] Crowd Barricade Gap Near Ramkund Bridge',
+      'crowd_safety',
+      'Volunteer steward reported pedestrian pinch-point at north barrier approach.',
+      'Z-01',
+      'Ramkund Central Bathing Ghat (Demo)',
+      20.0082,
+      73.7912,
+      'Mela Volunteer #14 (Demo)',
+      'triaged',
+      'Ramkund Sector Booth (Demo)',
+      now,
+      now,
+    );
+    insCit.run(
+      'CIT-302',
+      '[SIMULATED] Drinking Water Tank Refill Request',
+      'sanitation_water',
+      'Pilgrim reported low water flow at eastern tap row.',
+      'Z-03',
+      'Tapovan Central Spine (Demo)',
+      20.0018,
+      73.8195,
+      'Pilgrim Desk Report (Demo)',
+      'submitted',
+      null,
+      now,
+      now,
+    );
+  }
+
+  // 4. Seed 6 Pluggable Provider Adapters
+  const adpCount = (db.prepare('SELECT COUNT(*) as c FROM provider_adapters').get() as { c: number }).c;
+  if (adpCount === 0) {
+    const insAdp = db.prepare(
+      'INSERT OR IGNORE INTO provider_adapters (id, name, domain, status, mode, last_sync_at) VALUES (?, ?, ?, ?, ?, ?)',
+    );
+    const adapters = [
+      ['osm_overpass', 'OpenStreetMap Overpass API', 'facilities', 'ready', 'live_api_capable', null],
+      ['citilinc_gtfs', 'CITILINC GTFS / Live Bus GPS Feed', 'transport', 'standby', 'scheduled_fallback', null],
+      ['nhm_108_ems', '108 EMS & Hospital Bed Availability Feed', 'medical', 'standby', 'manual_verification_only', null],
+      ['mela_accom_reg', 'Official Dharamshala & Hotel Tariff Registry', 'accommodation', 'standby', 'verified_registry_pending', null],
+      ['cctv_crowd_agg', 'Aggregate CCTV Density Analytics Engine', 'crowd', 'active', 'simulated_telemetry', now],
+      ['cctns_112_cad', 'Police 112 / Women Helpline 1091 CAD Bridge', 'security', 'standby', 'citizen_queue_bridge', null],
+    ];
+    for (const a of adapters) {
+      insAdp.run(a[0], a[1], a[2], a[3], a[4], a[5]);
+    }
+  }
 }

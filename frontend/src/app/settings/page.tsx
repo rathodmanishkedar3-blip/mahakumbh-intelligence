@@ -219,6 +219,16 @@ export default function SettingsPage() {
                   <Play className="h-3.5 w-3.5" />
                   Trigger Manual Tick
                 </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await apiFetch('/settings/simulation/drill', { method: 'POST', body: JSON.stringify({}) });
+                    setMsg('Simulated Critical Surge Drill dispatched cleanly to Live Alerts & Overview.');
+                  }}
+                  className="flex h-8 items-center gap-1.5 rounded border border-red-500/40 bg-red-500/10 px-3 font-medium text-red-400 hover:bg-red-500/20"
+                >
+                  Trigger Surge Drill
+                </button>
               </div>
             )}
           </div>

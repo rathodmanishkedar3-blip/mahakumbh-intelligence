@@ -2,13 +2,21 @@ import crypto from 'crypto';
 import zonesGeo from '@/data/zones.json';
 import locationsGeo from '@/data/locations.json';
 import roadsGeo from '@/data/roads_bridges.json';
+import facilitiesSeed from '@/data/facilities16.json';
 import type {
   AlertItem,
   AuthUser,
+  CitilincRoute,
+  CitilincStop,
+  CitizenReport,
   DensityLevel,
   DensityThresholds,
+  DocumentIntelItem,
+  FacilityCategory16,
+  FacilityItem,
   ImportantLocation,
   IncidentItem,
+  ProviderAdapter,
   RoleId,
   Zone,
 } from '@/types';
@@ -83,6 +91,72 @@ const ROLES: RoleDef[] = [
     ],
   },
   {
+    id: 'infrastructure_admin',
+    name: 'Infrastructure Administrator',
+    description: 'Manage all 16 facility categories, CSV bulk import, verification status, and OSM Overpass sync.',
+    permissions: [
+      'dashboard:read',
+      'gis:read',
+      'locations:write',
+      'facilities:write',
+      'facilities:verify',
+      'analytics:read',
+      'analytics:export',
+      'audit:read',
+    ],
+  },
+  {
+    id: 'transport_admin',
+    name: 'Transport Administrator',
+    description: 'Manage CITILINC bus stops, shuttle corridors, parking bays, and transit adapter status.',
+    permissions: [
+      'dashboard:read',
+      'gis:read',
+      'transport:write',
+      'facilities:write',
+      'analytics:read',
+    ],
+  },
+  {
+    id: 'medical_admin',
+    name: 'Medical Administrator',
+    description: 'Oversee hospitals, emergency medical camps, trauma dispatch readiness, and 108/112 directories.',
+    permissions: [
+      'dashboard:read',
+      'gis:read',
+      'medical:write',
+      'facilities:write',
+      'alerts:ack',
+      'incidents:update',
+    ],
+  },
+  {
+    id: 'accommodation_admin',
+    name: 'Accommodation & Dining Administrator',
+    description: 'Verify hotels, guesthouses, lodges, dharamshalas, and pilgrim dining/bhojanalaya directories.',
+    permissions: [
+      'dashboard:read',
+      'gis:read',
+      'accommodation:write',
+      'facilities:write',
+    ],
+  },
+  {
+    id: 'security_admin',
+    name: 'Security Administrator',
+    description: 'Command police stations, assistance booths, fire stations, control rooms, and citizen incident triage.',
+    permissions: [
+      'dashboard:read',
+      'gis:read',
+      'security:write',
+      'facilities:write',
+      'alerts:write',
+      'incidents:write',
+      'citizen_reports:triage',
+      'audit:read',
+    ],
+  },
+  {
     id: 'observer',
     name: 'Read-only Observer',
     description: 'Situational awareness read-only access across GIS command map, crowd metrics, and analytical views.',
@@ -96,6 +170,16 @@ const ROLES: RoleDef[] = [
     ],
   },
 ];
+
+export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return Number((R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(2));
+}
 
 function classifyDensity(occupancyPct: number, t: DensityThresholds): DensityLevel {
   if (occupancyPct >= t.criticalMinPct) return 'critical';
@@ -118,6 +202,12 @@ class ServerlessDemoStore {
   public locations: ImportantLocation[];
   public alerts: AlertItem[];
   public incidents: IncidentItem[];
+  public facilities: FacilityItem[];
+  public citilincStops: CitilincStop[];
+  public citilincRoutes: CitilincRoute[];
+  public citizenReports: CitizenReport[];
+  public documents: DocumentIntelItem[];
+  public providerAdapters: ProviderAdapter[];
   public corridors: Array<{
     id: number;
     corridorId: string;
@@ -234,11 +324,81 @@ class ServerlessDemoStore {
         email: 'observer@simhastha2027.demo',
         roleId: 'observer',
         roleName: 'Read-only Observer',
-        permissions: ROLES[4].permissions,
+        permissions: ROLES.find((r) => r.id === 'observer')!.permissions,
         department: 'State Disaster Management Cell',
         assignedZoneId: null,
         status: 'active',
         passwordPlainDemo: 'Observe@2027',
+        lastLoginAt: null,
+      },
+      {
+        id: 'USR-006',
+        username: 'infra_admin',
+        fullName: 'Ananya Shinde (Demo)',
+        email: 'infra@simhastha2027.demo',
+        roleId: 'infrastructure_admin',
+        roleName: 'Infrastructure Administrator',
+        permissions: ROLES.find((r) => r.id === 'infrastructure_admin')!.permissions,
+        department: 'Mela Municipal Engineering Cell',
+        assignedZoneId: null,
+        status: 'active',
+        passwordPlainDemo: 'Infra@2027',
+        lastLoginAt: null,
+      },
+      {
+        id: 'USR-007',
+        username: 'transport_admin',
+        fullName: 'Vikram Pawar (Demo)',
+        email: 'citilinc@simhastha2027.demo',
+        roleId: 'transport_admin',
+        roleName: 'Transport Administrator',
+        permissions: ROLES.find((r) => r.id === 'transport_admin')!.permissions,
+        department: 'CITILINC & Mela Shuttle Authority',
+        assignedZoneId: null,
+        status: 'active',
+        passwordPlainDemo: 'Transit@2027',
+        lastLoginAt: null,
+      },
+      {
+        id: 'USR-008',
+        username: 'medical_admin',
+        fullName: 'Dr. Kavita Kulkarni (Demo)',
+        email: 'medical@simhastha2027.demo',
+        roleId: 'medical_admin',
+        roleName: 'Medical Administrator',
+        permissions: ROLES.find((r) => r.id === 'medical_admin')!.permissions,
+        department: '108 / District Trauma Health Desk',
+        assignedZoneId: null,
+        status: 'active',
+        passwordPlainDemo: 'Medical@2027',
+        lastLoginAt: null,
+      },
+      {
+        id: 'USR-009',
+        username: 'accom_admin',
+        fullName: 'Prakash More (Demo)',
+        email: 'stay@simhastha2027.demo',
+        roleId: 'accommodation_admin',
+        roleName: 'Accommodation & Dining Administrator',
+        permissions: ROLES.find((r) => r.id === 'accommodation_admin')!.permissions,
+        department: 'Pilgrim Hospitality & Bhojanalaya Audit',
+        assignedZoneId: null,
+        status: 'active',
+        passwordPlainDemo: 'Stay@2027',
+        lastLoginAt: null,
+      },
+      {
+        id: 'USR-010',
+        username: 'security_admin',
+        fullName: 'DCP Rohan Jadhav (Demo)',
+        email: 'security@simhastha2027.demo',
+        roleId: 'security_admin',
+        roleName: 'Security Administrator',
+        permissions: ROLES.find((r) => r.id === 'security_admin')!.permissions,
+        department: 'Nashik Police & Mela 112 Command',
+        assignedZoneId: null,
+        status: 'active',
+        passwordPlainDemo: 'Security@2027',
         lastLoginAt: null,
       },
     ];
@@ -498,6 +658,130 @@ class ServerlessDemoStore {
         avgOccupancyPct: Number((66 * wave).toFixed(1)),
       });
     }
+
+    // reuse zoneNameMap from above
+    this.facilities = (facilitiesSeed.facilities as Array<Record<string, unknown>>).map((f) => ({
+      id: String(f.id),
+      name: String(f.name),
+      category: String(f.category) as FacilityCategory16,
+      zoneId: f.zoneId ? String(f.zoneId) : null,
+      zoneName: f.zoneId ? zoneNameMap.get(String(f.zoneId)) || null : null,
+      address: String(f.address),
+      latitude: Number(f.latitude),
+      longitude: Number(f.longitude),
+      status: String(f.status || 'operational'),
+      verificationStatus: String(f.verificationStatus || 'DEMONSTRATION_ONLY'),
+      provenance: String(f.provenance || 'SIMULATED_MELA_SEED'),
+      contact: f.contact ? String(f.contact) : null,
+      hours: f.hours ? String(f.hours) : null,
+      meta: (f.meta as Record<string, unknown>) || {},
+      isSimulated: true,
+      verifiedAt: null,
+      updatedAt: now,
+    }));
+
+    const stopFacilities = this.facilities.filter((f) => f.category === 'citilinc_bus_stop');
+    this.citilincStops = stopFacilities.map((f, idx) => ({
+      id: f.id,
+      facilityId: f.id,
+      stopCode: `NMP-${101 + idx}`,
+      name: f.name,
+      latitude: f.latitude,
+      longitude: f.longitude,
+      shelter: Boolean(f.meta?.shelter ?? true),
+      accessibility: String(f.meta?.accessibility || 'Standard bay'),
+      status: f.status,
+      updatedAt: now,
+    }));
+
+    this.citilincRoutes = (facilitiesSeed.citilincRoutes as Array<Record<string, unknown>>).map((r) => {
+      const sIds = Array.isArray(r.stopIds) ? r.stopIds.map(String) : [];
+      return {
+        id: String(r.id),
+        code: String(r.code),
+        name: String(r.name),
+        corridor: String(r.corridor),
+        frequencyNote: String(r.frequencyNote),
+        status: String(r.status || 'active'),
+        updatedAt: now,
+        stops: sIds
+          .map((sid, seqIdx) => {
+            const st = this.citilincStops.find((x) => x.id === sid);
+            if (!st) return null;
+            return {
+              stopId: st.id,
+              stopCode: st.stopCode,
+              name: st.name,
+              latitude: st.latitude,
+              longitude: st.longitude,
+              sequenceOrder: seqIdx + 1,
+            };
+          })
+          .filter((x): x is NonNullable<typeof x> => Boolean(x)),
+      };
+    });
+
+    this.citizenReports = [
+      {
+        id: 'CIT-301',
+        title: 'Pilgrim Drinking Water Tank Low Near Ghat Gate 3 (Demo)',
+        category: 'infrastructure',
+        description: 'Volunteer desk reports water pressure drop near North Holding Gate 3.',
+        zoneId: 'Z-01',
+        zoneName: zoneNameMap.get('Z-01') || null,
+        locationName: 'Ramkund North Gate 3 (Demo)',
+        latitude: 20.0091,
+        longitude: 73.7924,
+        reporterAlias: 'Seva Volunteer Unit-04',
+        status: 'submitted',
+        assignedUnit: null,
+        isSimulated: true,
+        createdAt: minsAgo(24),
+        updatedAt: minsAgo(24),
+      },
+      {
+        id: 'CIT-302',
+        title: 'Pedestrian Bottleneck Around Nimani Bus Bay (Demo)',
+        category: 'crowd_surge',
+        description: 'Incoming pilgrim batch queuing outside main CITILINC shelter entrance.',
+        zoneId: 'Z-02',
+        zoneName: zoneNameMap.get('Z-02') || null,
+        locationName: 'Panchavati Nimani Stand (Demo)',
+        latitude: 20.0094,
+        longitude: 73.8002,
+        reporterAlias: 'Civic Warden #12',
+        status: 'triaged',
+        assignedUnit: 'Traffic Patrol Delta',
+        isSimulated: true,
+        createdAt: minsAgo(48),
+        updatedAt: minsAgo(15),
+      },
+    ];
+
+    this.documents = [
+      {
+        id: 'DOC-SEED-01',
+        filename: 'Simhastha-2027-SOP-Sample.txt',
+        fileType: 'txt',
+        byteSize: 412,
+        summary: 'Sample operational directive documenting aggregate-only crowd counting, 108/112 medical dispatch escalation, and zero fabrication of unverified commercial tariffs.',
+        extractedSections: [
+          { heading: 'Section 1', excerpt: 'All crowd analytics strictly use aggregate corridor and zone estimates with zero facial recognition.' },
+          { heading: 'Section 2', excerpt: 'Emergency ambulance calls route through National 108 / 112 Command Desks across Ramkund and Trimbakeshwar.' },
+        ],
+        uploadedBy: 'superadmin',
+        createdAt: minsAgo(90),
+      },
+    ];
+
+    this.providerAdapters = [
+      { id: 'ADP-01', name: 'CITILINC GTFS / Live AVL Adapter', domain: 'Transport', status: 'standby_adapter', mode: 'official_feed_pending', lastSyncAt: null },
+      { id: 'ADP-02', name: 'Maharashtra 108 / HMIS Trauma Feed', domain: 'Medical', status: 'standby_adapter', mode: 'official_feed_pending', lastSyncAt: null },
+      { id: 'ADP-03', name: 'Verified Pilgrim Dharamshala Registry', domain: 'Accommodation', status: 'standby_adapter', mode: 'manual_verification_only', lastSyncAt: null },
+      { id: 'ADP-04', name: 'Nashik Police 112 / CCTNS Bridge', domain: 'Security', status: 'standby_adapter', mode: 'official_feed_pending', lastSyncAt: null },
+      { id: 'ADP-05', name: 'OpenStreetMap Overpass Geospatial Sync', domain: 'GIS', status: 'ready', mode: 'live_public_overpass_api', lastSyncAt: minsAgo(60) },
+      { id: 'ADP-06', name: 'Edge Turnstile & Crowd Density Bus', domain: 'Telemetry', status: 'simulated_active', mode: 'demo_websocket_stream', lastSyncAt: now },
+    ];
   }
 
   public maybeTickSimulation(): void {

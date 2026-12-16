@@ -6,12 +6,17 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   AlertTriangle,
   BarChart3,
+  BedDouble,
   Bell,
+  Building2,
+  Bus,
   ChevronRight,
   Clock,
   Compass,
+  Database,
   Flame,
   Gauge,
+  HeartPulse,
   Layers,
   LayoutDashboard,
   Map as MapIcon,
@@ -20,12 +25,15 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Presentation,
   Radio,
   Search,
   Settings,
+  Shield,
   ShieldCheck,
   Sun,
   Users,
+  Utensils,
   X,
 } from 'lucide-react';
 import { useCommand } from '@/context/CommandContext';
@@ -39,35 +47,44 @@ interface NavGroup {
 
 const NAV_GROUPS: NavGroup[] = [
   {
-    group: 'Command',
+    group: 'Command & GIS',
     items: [
       { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
       { href: '/live-map', label: 'Live GIS Map', icon: MapIcon },
+      { href: '/search', label: 'Global Search', icon: Search },
+      { href: '/presentation', label: 'Executive Deck', icon: Presentation },
     ],
   },
   {
-    group: 'Crowd Intelligence',
+    group: 'Infrastructure',
+    items: [
+      { href: '/facilities', label: 'Facility Directory (16)', icon: Building2 },
+      { href: '/transport', label: 'CITILINC Transport', icon: Bus },
+      { href: '/medical', label: 'Hospitals & Medical', icon: HeartPulse },
+      { href: '/accommodation', label: 'Accommodation', icon: BedDouble },
+      { href: '/restaurants', label: 'Restaurants', icon: Utensils },
+      { href: '/security', label: 'Police & Security', icon: Shield },
+    ],
+  },
+  {
+    group: 'Crowd & Emergency',
     items: [
       { href: '/population', label: 'Population', icon: Users },
       { href: '/density', label: 'Crowd Density', icon: Gauge },
       { href: '/movement', label: 'Crowd Movement', icon: Compass },
-    ],
-  },
-  {
-    group: 'Facilities & Zones',
-    items: [
-      { href: '/locations', label: 'Facility Directory', icon: MapPin },
-      { href: '/zones', label: 'Zone Management', icon: Layers },
-    ],
-  },
-  {
-    group: 'Operations & Governance',
-    items: [
-      { href: '/incidents', label: 'Emergency Dispatch', icon: Flame },
+      { href: '/incidents', label: 'Emergency Ops', icon: Flame },
       { href: '/alerts', label: 'Live Alerts', icon: AlertTriangle },
-      { href: '/analytics', label: 'Analytics & Reports', icon: BarChart3 },
-      { href: '/users', label: 'User Management', icon: ShieldCheck },
-      { href: '/settings', label: 'System Settings', icon: Settings },
+    ],
+  },
+  {
+    group: 'Administration',
+    items: [
+      { href: '/facility-admin', label: 'Facility Admin', icon: Database },
+      { href: '/zones', label: 'Zone Management', icon: Layers },
+      { href: '/locations', label: 'Core Landmarks', icon: MapPin },
+      { href: '/analytics', label: 'Analytics & Docs', icon: BarChart3 },
+      { href: '/users', label: 'Users & RBAC', icon: ShieldCheck },
+      { href: '/settings', label: 'Settings', icon: Settings },
     ],
   },
 ];
@@ -94,9 +111,11 @@ export function CommandShell({ children }: { children: React.ReactNode }) {
 
   const ROLE_SWITCH_OPTIONS = [
     { username: 'superadmin', pass: 'KumbhAdmin@2027', label: 'Super Administrator' },
-    { username: 'iccc_commander', pass: 'Command@2027', label: 'Command Center Admin' },
-    { username: 'zone_ramkund', pass: 'ZoneOps@2027', label: 'Zone Officer' },
-    { username: 'ems_dispatch', pass: 'Rescue@2027', label: 'Emergency Operator' },
+    { username: 'infra_admin', pass: 'Infra@2027', label: 'Infrastructure Admin' },
+    { username: 'transport_admin', pass: 'Transit@2027', label: 'Transport Admin' },
+    { username: 'medical_admin', pass: 'Medical@2027', label: 'Medical Admin' },
+    { username: 'accom_admin', pass: 'Stay@2027', label: 'Accommodation Admin' },
+    { username: 'security_admin', pass: 'Security@2027', label: 'Security Admin' },
     { username: 'observer_desk', pass: 'Observe@2027', label: 'Read-only Observer' },
   ];
 
@@ -133,6 +152,17 @@ export function CommandShell({ children }: { children: React.ReactNode }) {
       router.replace('/dashboard');
     }
   }, [pathname, router]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        router.push('/search');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [router]);
 
   const currentNav = useMemo(() => {
     return (

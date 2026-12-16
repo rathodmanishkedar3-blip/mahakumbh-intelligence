@@ -18,6 +18,12 @@ import incidentsRoutes from './routes/incidents.js';
 import analyticsRoutes from './routes/analytics.js';
 import usersRoutes from './routes/users.js';
 import settingsRoutes from './routes/settings.js';
+import facilitiesRoutes from './routes/facilities.js';
+import transportRoutes from './routes/transport.js';
+import citizenReportsRoutes from './routes/citizenReports.js';
+import searchRoutes from './routes/search.js';
+import documentsRoutes from './routes/documents.js';
+import presentationRoutes from './routes/presentation.js';
 
 export function createApp() {
   getDb();
@@ -59,6 +65,12 @@ export function createApp() {
   app.use('/api/analytics', analyticsRoutes);
   app.use('/api/users', usersRoutes);
   app.use('/api/settings', settingsRoutes);
+  app.use('/api/facilities', facilitiesRoutes);
+  app.use('/api/transport', transportRoutes);
+  app.use('/api/citizen-reports', citizenReportsRoutes);
+  app.use('/api/search', searchRoutes);
+  app.use('/api/documents', documentsRoutes);
+  app.use('/api/presentation', presentationRoutes);
 
   app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     console.error('[API Error]', err);

@@ -3,7 +3,30 @@ export type RoleId =
   | 'command_admin'
   | 'zone_officer'
   | 'emergency_operator'
+  | 'infrastructure_admin'
+  | 'transport_admin'
+  | 'medical_admin'
+  | 'accommodation_admin'
+  | 'security_admin'
   | 'observer';
+
+export type FacilityCategory16 =
+  | 'citilinc_bus_stop'
+  | 'hospital'
+  | 'emergency_medical_centre'
+  | 'guesthouse'
+  | 'restaurant'
+  | 'hotel'
+  | 'lodge_dharamshala'
+  | 'police_station'
+  | 'police_assistance_booth'
+  | 'fire_station'
+  | 'parking'
+  | 'public_toilet'
+  | 'drinking_water'
+  | 'lost_and_found'
+  | 'tourist_info'
+  | 'control_room';
 
 export type DensityLevel = 'low' | 'moderate' | 'high' | 'critical';
 

@@ -1,6 +1,36 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { demoStore } from '@/lib/serverlessStore';
-import type { RoleId } from '@/types';
+import { demoStore, haversineKm } from '@/lib/serverlessStore';
+import { collectServerlessPresentationSnapshot } from '@/lib/presentationGenerator';
+import facilitiesSeed from '@/data/facilities16.json';
+import type { FacilityCategory16, RoleId } from '@/types';
+
+function parseCsvRow(line: string): string[] {
+  const result: string[] = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cur += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      result.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  result.push(cur.trim());
+  return result;
+}
 
 function hasPerm(perms: string[], ...req: string[]) {
   return perms.includes('*') || req.some((p) => perms.includes(p));
@@ -409,7 +439,214 @@ export async function GET(req: NextRequest, context: { params: Promise<{ slug: s
         iotSensors: { label: 'Gate & Ghat IoT Turnstile Telemetry', status: 'standby_adapter', mode: 'simulated' },
         officialFeed: { label: 'Official Mela Command Feed', status: 'disconnected', mode: 'demo_fallback' },
       },
+      providerAdapters: demoStore.providerAdapters,
     });
+  }
+
+  if (path === '/facilities/adapters') {
+    return NextResponse.json({ adapters: demoStore.providerAdapters });
+  }
+
+  if (path === '/facilities/export-csv') {
+    const cat = req.nextUrl.searchParams.get('category') || 'all';
+    const rows = demoStore.facilities.filter((f) => cat === 'all' || f.category === cat);
+    const esc = (v: unknown) => {
+      const s = v === null || v === undefined ? '' : String(v);
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const header = ['id', 'name', 'category', 'zoneId', 'address', 'latitude', 'longitude', 'status', 'verificationStatus', 'provenance', 'contact', 'hours'].join(',');
+    const bodyLines = rows.map((r) =>
+      [r.id, r.name, r.category, r.zoneId, r.address, r.latitude, r.longitude, r.status, r.verificationStatus, r.provenance, r.contact, r.hours].map(esc).join(','),
+    );
+    return new NextResponse([header, ...bodyLines].join('\n'), {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': `attachment; filename="kumbh360-facilities-${cat}.csv"`,
+      },
+    });
+  }
+
+  if (path === '/facilities') {
+    const sp = req.nextUrl.searchParams;
+    const category = sp.get('category');
+    const zoneId = sp.get('zoneId');
+    const search = (sp.get('search') || '').trim().toLowerCase();
+    const verification = sp.get('verification');
+    const latQ = sp.get('lat') ? Number(sp.get('lat')) : null;
+    const lngQ = sp.get('lng') ? Number(sp.get('lng')) : null;
+    const radiusKm = sp.get('radiusKm') ? Number(sp.get('radiusKm')) : null;
+
+    let items = demoStore.facilities.map((f) => ({
+      ...f,
+      distanceKm: latQ !== null && lngQ !== null ? haversineKm(latQ, lngQ, f.latitude, f.longitude) : undefined,
+    }));
+
+    if (category && category !== 'all') items = items.filter((f) => f.category === category);
+    if (zoneId && zoneId !== 'all') items = items.filter((f) => f.zoneId === zoneId);
+    if (verification && verification !== 'all') items = items.filter((f) => f.verificationStatus === verification);
+    if (search) {
+      items = items.filter(
+        (f) =>
+          f.name.toLowerCase().includes(search) ||
+          f.address.toLowerCase().includes(search) ||
+          f.category.toLowerCase().includes(search),
+      );
+    }
+    if (radiusKm !== null && latQ !== null && lngQ !== null) {
+      items = items.filter((f) => (f.distanceKm ?? 0) <= radiusKm);
+    }
+    if (latQ !== null && lngQ !== null) {
+      items.sort((a, b) => (a.distanceKm ?? 999) - (b.distanceKm ?? 999));
+    }
+
+    return NextResponse.json({
+      categories: facilitiesSeed.categories,
+      facilities: items,
+      total: items.length,
+      demoMode: true,
+    });
+  }
+
+  if (path === '/transport') {
+    return NextResponse.json({
+      demoMode: true,
+      officialChannels: {
+        website: 'https://citilinc.nmc.gov.in/',
+        androidApp: 'https://play.google.com/store/search?q=CITILINC+Nashik&c=apps',
+        iosApp: 'https://apps.apple.com/in/search?term=CITILINC%20Nashik',
+        agency: 'Nashik Mahanagar Parivahan Mahamandal Ltd (NMPML / CITILINC)',
+      },
+      adapterReadiness: {
+        gtfsStatic: 'standby_adapter',
+        liveBusGpsEta: 'not_connected (no fabricated live ETAs shown)',
+      },
+      stops: demoStore.citilincStops,
+      routes: demoStore.citilincRoutes,
+    });
+  }
+
+  if (path === '/citizen-reports') {
+    return NextResponse.json({ reports: demoStore.citizenReports, demoMode: true });
+  }
+
+  if (path === '/search') {
+    const sp = req.nextUrl.searchParams;
+    const rawQ = (sp.get('q') || '').trim().toLowerCase();
+    const typeFilter = sp.get('type') || 'all';
+    const latQ = sp.get('lat') ? Number(sp.get('lat')) : null;
+    const lngQ = sp.get('lng') ? Number(sp.get('lng')) : null;
+
+    const syn: Record<string, string[]> = {
+      trauma: ['hospital', 'emergency_medical_centre', 'ambulance'],
+      medical: ['hospital', 'emergency_medical_centre'],
+      ambulance: ['hospital', 'emergency_medical_centre'],
+      stay: ['hotel', 'guesthouse', 'lodge_dharamshala'],
+      sleep: ['hotel', 'guesthouse', 'lodge_dharamshala'],
+      food: ['restaurant'],
+      eat: ['restaurant'],
+      bus: ['citilinc_bus_stop'],
+      police: ['police_station', 'police_assistance_booth'],
+      water: ['drinking_water'],
+      toilet: ['public_toilet'],
+    };
+    const expanded = [rawQ, ...(syn[rawQ] || [])].filter(Boolean);
+    const matchText = (txt: string, cat = '') => {
+      if (!rawQ) return true;
+      const lower = txt.toLowerCase();
+      return expanded.some((term) => lower.includes(term) || cat.toLowerCase().includes(term));
+    };
+
+    const results: Array<Record<string, unknown>> = [];
+    if (typeFilter === 'all' || typeFilter === 'facility') {
+      for (const f of demoStore.facilities) {
+        if (matchText(`${f.name} ${f.address} ${f.category} ${JSON.stringify(f.meta)}`, f.category)) {
+          results.push({
+            id: f.id,
+            entityType: 'facility',
+            title: f.name,
+            subtitle: `${f.category.replace(/_/g, ' ')} · ${f.address}`,
+            category: f.category,
+            latitude: f.latitude,
+            longitude: f.longitude,
+            status: f.status,
+            verificationStatus: f.verificationStatus,
+            distanceKm: latQ !== null && lngQ !== null ? haversineKm(latQ, lngQ, f.latitude, f.longitude) : null,
+            href: f.category === 'citilinc_bus_stop' ? '/transport' : `/facilities?category=${f.category}`,
+          });
+        }
+      }
+    }
+    if (typeFilter === 'all' || typeFilter === 'zone') {
+      for (const z of demoStore.zones) {
+        if (matchText(`${z.code} ${z.name} ${z.sector} ${z.description}`, 'zone')) {
+          results.push({
+            id: z.id,
+            entityType: 'zone',
+            title: `${z.code} · ${z.name}`,
+            subtitle: `${z.sector} · Est. ${z.currentPopulation.toLocaleString('en-IN')} (${z.occupancyPct}%)`,
+            category: 'zone',
+            latitude: z.centroidLat,
+            longitude: z.centroidLng,
+            status: z.densityStatus,
+            verificationStatus: 'SIMULATED_TELEMETRY',
+            distanceKm: latQ !== null && lngQ !== null ? haversineKm(latQ, lngQ, z.centroidLat, z.centroidLng) : null,
+            href: '/zones',
+          });
+        }
+      }
+    }
+    if (typeFilter === 'all' || typeFilter === 'citilinc_stop') {
+      for (const st of demoStore.citilincStops) {
+        if (matchText(`${st.name} ${st.stopCode} ${st.accessibility}`, 'citilinc')) {
+          results.push({
+            id: st.id,
+            entityType: 'citilinc_stop',
+            title: `${st.stopCode} · ${st.name}`,
+            subtitle: `CITILINC Transit Bay · ${st.accessibility}`,
+            category: 'citilinc_bus_stop',
+            latitude: st.latitude,
+            longitude: st.longitude,
+            status: st.status,
+            verificationStatus: 'DEMONSTRATION_ONLY',
+            distanceKm: latQ !== null && lngQ !== null ? haversineKm(latQ, lngQ, st.latitude, st.longitude) : null,
+            href: '/transport',
+          });
+        }
+      }
+    }
+    if (typeFilter === 'all' || typeFilter === 'incident') {
+      for (const inc of demoStore.incidents) {
+        if (matchText(`${inc.title} ${inc.description} ${inc.locationName} ${inc.type}`, inc.type)) {
+          results.push({
+            id: inc.id,
+            entityType: 'incident',
+            title: inc.title,
+            subtitle: `${inc.locationName} · ${inc.respondingUnit}`,
+            category: inc.type,
+            latitude: inc.latitude,
+            longitude: inc.longitude,
+            status: inc.status,
+            verificationStatus: 'SIMULATED_INCIDENT',
+            distanceKm: latQ !== null && lngQ !== null ? haversineKm(latQ, lngQ, inc.latitude, inc.longitude) : null,
+            href: '/incidents',
+          });
+        }
+      }
+    }
+
+    if (latQ !== null && lngQ !== null) {
+      results.sort((a, b) => Number(a.distanceKm ?? 999) - Number(b.distanceKm ?? 999));
+    }
+    return NextResponse.json({ results, total: results.length, query: rawQ, demoMode: true });
+  }
+
+  if (path === '/documents') {
+    return NextResponse.json({ documents: demoStore.documents });
+  }
+
+  if (path === '/presentation/data') {
+    return NextResponse.json(collectServerlessPresentationSnapshot());
   }
 
   return NextResponse.json({ error: 'Not found' }, { status: 404 });
@@ -639,6 +876,320 @@ export async function POST(req: NextRequest, context: { params: Promise<{ slug: 
     return NextResponse.json({ ok: true, ...res });
   }
 
+  if (path === '/settings/simulation/drill') {
+    const now = new Date().toISOString();
+    const z = demoStore.zones[0];
+    if (z) {
+      z.currentPopulation = Math.round(z.capacity * 0.94);
+      z.occupancyPct = 94.0;
+      z.densityStatus = 'critical';
+      z.updatedAt = now;
+    }
+    const alertId = `ALT-DRL-${Date.now().toString().slice(-4)}`;
+    demoStore.alerts.unshift({
+      id: alertId,
+      title: `Surge Drill: Critical Density at ${z?.name || 'Ramkund Ghat'} (Simulated)`,
+      description: 'Simulated surge drill triggered from Command Operations console.',
+      category: 'critical_density',
+      severity: 'critical',
+      status: 'active',
+      zoneId: z?.id || 'Z-01',
+      zoneName: z?.name || 'Ramkund Ghat Core',
+      locationName: z?.name || 'Ramkund Ghat Core',
+      latitude: z?.centroidLat ?? 20.0085,
+      longitude: z?.centroidLng ?? 73.7921,
+      responsibleDepartment: 'ICCC Crowd Response',
+      assignedTo: null,
+      acknowledgedBy: null,
+      acknowledgedAt: null,
+      resolvedBy: null,
+      resolvedAt: null,
+      resolutionNotes: null,
+      isSimulated: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+    demoStore.addAudit(user, 'SURGE_DRILL_TRIGGERED', 'alert', alertId);
+    return NextResponse.json({ ok: true, alertId });
+  }
+
+  if (path === '/facilities/import-csv') {
+    if (!hasPerm(user.permissions, 'facilities:write', 'locations:write')) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    const csvText = String(body.csvText || '').trim();
+    const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    if (lines.length < 2) return NextResponse.json({ error: 'CSV requires a header row and at least one record' }, { status: 400 });
+    const headers = parseCsvRow(lines[0]).map((h) => h.toLowerCase());
+    let imported = 0;
+    let skipped = 0;
+    const now = new Date().toISOString();
+    for (let i = 1; i < lines.length; i++) {
+      const cols = parseCsvRow(lines[i]);
+      const getCol = (k: string) => {
+        const idx = headers.indexOf(k);
+        return idx >= 0 ? cols[idx] || '' : '';
+      };
+      const name = getCol('name');
+      const category = (getCol('category') || 'tourist_info') as FacilityCategory16;
+      const lat = Number(getCol('latitude'));
+      const lng = Number(getCol('longitude'));
+      if (!name || Number.isNaN(lat) || Number.isNaN(lng)) {
+        skipped++;
+        continue;
+      }
+      const dup = demoStore.facilities.find(
+        (f) => f.name.toLowerCase() === name.toLowerCase() || haversineKm(f.latitude, f.longitude, lat, lng) < 0.03,
+      );
+      if (dup) {
+        skipped++;
+        continue;
+      }
+      const id = `FAC-${Date.now().toString().slice(-5)}-${i}`;
+      demoStore.facilities.unshift({
+        id,
+        name,
+        category,
+        zoneId: getCol('zoneid') || null,
+        zoneName: null,
+        address: getCol('address') || 'Nashik Mela Sector (CSV Imported)',
+        latitude: lat,
+        longitude: lng,
+        status: getCol('status') || 'operational',
+        verificationStatus: 'PENDING_VERIFICATION',
+        provenance: 'CSV_BULK_IMPORT',
+        contact: getCol('contact') || null,
+        hours: getCol('hours') || null,
+        meta: {},
+        isSimulated: false,
+        verifiedAt: null,
+        updatedAt: now,
+      });
+      imported++;
+    }
+    demoStore.addAudit(user, 'FACILITIES_CSV_IMPORTED', 'facility', null, { imported, skipped });
+    return NextResponse.json({ imported, skipped });
+  }
+
+  if (path === '/facilities/osm-sync') {
+    if (!hasPerm(user.permissions, 'facilities:write', 'locations:write')) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    const now = new Date().toISOString();
+    const adapter = demoStore.providerAdapters.find((a) => a.id === 'ADP-05');
+    if (adapter) adapter.lastSyncAt = now;
+    try {
+      const query = '[out:json][timeout:8];node(around:3500,20.0085,73.7921)["amenity"~"hospital|police|fire_station|drinking_water|toilets"];out 10;';
+      const resp = await fetch('https://overpass-api.de/api/interpreter', {
+        method: 'POST',
+        body: `data=${encodeURIComponent(query)}`,
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const json = (await resp.json()) as { elements?: Array<{ id: number; lat: number; lon: number; tags?: Record<string, string> }> };
+      const elements = json.elements || [];
+      let added = 0;
+      for (const el of elements) {
+        const name = el.tags?.name;
+        if (!name || !el.lat || !el.lon) continue;
+        const dup = demoStore.facilities.find((f) => haversineKm(f.latitude, f.longitude, el.lat, el.lon) < 0.03);
+        if (dup) continue;
+        const am = el.tags?.amenity || 'hospital';
+        const catMap: Record<string, FacilityCategory16> = {
+          hospital: 'hospital',
+          police: 'police_station',
+          fire_station: 'fire_station',
+          drinking_water: 'drinking_water',
+          toilets: 'public_toilet',
+        };
+        demoStore.facilities.unshift({
+          id: `OSM-${el.id}`,
+          name,
+          category: catMap[am] || 'tourist_info',
+          zoneId: 'Z-01',
+          zoneName: 'Ramkund Ghat Core',
+          address: el.tags?.['addr:street'] || 'Nashik OpenStreetMap Synced Coordinate',
+          latitude: el.lat,
+          longitude: el.lon,
+          status: 'operational',
+          verificationStatus: 'OSM_OVERPASS_SYNCED',
+          provenance: 'OPENSTREETMAP_OVERPASS_API',
+          contact: null,
+          hours: el.tags?.opening_hours || null,
+          meta: { osmId: el.id },
+          isSimulated: false,
+          verifiedAt: now,
+          updatedAt: now,
+        });
+        added++;
+      }
+      demoStore.addAudit(user, 'OSM_OVERPASS_SYNC', 'adapter', 'ADP-05', { fetched: elements.length, added });
+      return NextResponse.json({ source: 'overpass-api.de', fetched: elements.length, added, syncedAt: now });
+    } catch {
+      demoStore.addAudit(user, 'OSM_OVERPASS_SYNC_FALLBACK', 'adapter', 'ADP-05', { fallback: true });
+      return NextResponse.json({ source: 'overpass-standby-fallback', fetched: 0, added: 0, note: 'Overpass upstream rate-limited or unreachable; existing dataset preserved', syncedAt: now });
+    }
+  }
+
+  if (path === '/facilities') {
+    if (!hasPerm(user.permissions, 'facilities:write', 'locations:write')) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    const id = `FAC-${Date.now().toString().slice(-5)}`;
+    const now = new Date().toISOString();
+    const z = demoStore.zones.find((x) => x.id === body.zoneId);
+    const created = {
+      id,
+      name: String(body.name || 'Unnamed Facility'),
+      category: (body.category || 'tourist_info') as FacilityCategory16,
+      zoneId: body.zoneId || null,
+      zoneName: z?.name || null,
+      address: String(body.address || 'Nashik Sector'),
+      latitude: Number(body.latitude || 20.0085),
+      longitude: Number(body.longitude || 73.7921),
+      status: String(body.status || 'operational'),
+      verificationStatus: String(body.verificationStatus || 'DEMONSTRATION_ONLY'),
+      provenance: 'MANUAL_ADMIN_ENTRY',
+      contact: body.contact ? String(body.contact) : null,
+      hours: body.hours ? String(body.hours) : null,
+      meta: body.meta || {},
+      isSimulated: true,
+      verifiedAt: null,
+      updatedAt: now,
+    };
+    demoStore.facilities.unshift(created);
+    demoStore.addAudit(user, 'FACILITY_CREATED', 'facility', id);
+    return NextResponse.json({ facility: created }, { status: 201 });
+  }
+
+  if (path === '/transport/stops') {
+    if (!hasPerm(user.permissions, 'transport:write', 'facilities:write', 'locations:write')) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    const now = new Date().toISOString();
+    const id = `FAC-STOP-${Date.now().toString().slice(-4)}`;
+    const stop = {
+      id,
+      facilityId: id,
+      stopCode: String(body.stopCode || `NMP-${110 + demoStore.citilincStops.length}`),
+      name: String(body.name || 'CITILINC Demo Bay'),
+      latitude: Number(body.latitude || 20.0085),
+      longitude: Number(body.longitude || 73.7921),
+      shelter: Boolean(body.shelter ?? true),
+      accessibility: String(body.accessibility || 'Standard bay'),
+      status: 'operational',
+      updatedAt: now,
+    };
+    demoStore.citilincStops.push(stop);
+    demoStore.facilities.unshift({
+      id,
+      name: stop.name,
+      category: 'citilinc_bus_stop',
+      zoneId: 'Z-01',
+      zoneName: 'Ramkund Ghat Core',
+      address: 'CITILINC Stop Registered via Command Console',
+      latitude: stop.latitude,
+      longitude: stop.longitude,
+      status: 'operational',
+      verificationStatus: 'DEMONSTRATION_ONLY',
+      provenance: 'ADMIN_TRANSIT_ENTRY',
+      contact: null,
+      hours: '05:00 – 23:30 (Demo)',
+      meta: { shelter: stop.shelter, accessibility: stop.accessibility },
+      isSimulated: true,
+      verifiedAt: null,
+      updatedAt: now,
+    });
+    demoStore.addAudit(user, 'CITILINC_STOP_CREATED', 'citilinc_stop', id);
+    return NextResponse.json({ stop }, { status: 201 });
+  }
+
+  if (path === '/transport/routes') {
+    if (!hasPerm(user.permissions, 'transport:write', 'facilities:write', 'locations:write')) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    const now = new Date().toISOString();
+    const id = `R-${Date.now().toString().slice(-4)}`;
+    const sIds: string[] = Array.isArray(body.stopIds) ? body.stopIds : [];
+    const route = {
+      id,
+      code: String(body.code || `CITILINC-${id}`),
+      name: String(body.name || 'New Mela Corridor'),
+      corridor: String(body.corridor || 'Nashik – Mela Axis'),
+      frequencyNote: String(body.frequencyNote || 'Scheduled shuttle (live GPS feed pending)'),
+      status: 'active',
+      updatedAt: now,
+      stops: sIds
+        .map((sid, idx) => {
+          const st = demoStore.citilincStops.find((x) => x.id === sid);
+          if (!st) return null;
+          return { stopId: st.id, stopCode: st.stopCode, name: st.name, latitude: st.latitude, longitude: st.longitude, sequenceOrder: idx + 1 };
+        })
+        .filter((x): x is NonNullable<typeof x> => Boolean(x)),
+    };
+    demoStore.citilincRoutes.push(route);
+    demoStore.addAudit(user, 'CITILINC_ROUTE_CREATED', 'citilinc_route', id);
+    return NextResponse.json({ route }, { status: 201 });
+  }
+
+  if (path === '/citizen-reports') {
+    const now = new Date().toISOString();
+    const id = `CIT-${Date.now().toString().slice(-4)}`;
+    const z = demoStore.zones.find((x) => x.id === body.zoneId);
+    const report = {
+      id,
+      title: String(body.title || 'Citizen Report'),
+      category: String(body.category || 'general'),
+      description: String(body.description || ''),
+      zoneId: body.zoneId || null,
+      zoneName: z?.name || null,
+      locationName: String(body.locationName || 'Nashik Mela Precinct'),
+      latitude: body.latitude ? Number(body.latitude) : 20.0085,
+      longitude: body.longitude ? Number(body.longitude) : 73.7921,
+      reporterAlias: String(body.reporterAlias || 'Citizen / Volunteer Desk'),
+      status: 'submitted' as const,
+      assignedUnit: null,
+      isSimulated: true,
+      createdAt: now,
+      updatedAt: now,
+    };
+    demoStore.citizenReports.unshift(report);
+    demoStore.addAudit(user, 'CITIZEN_REPORT_SUBMITTED', 'citizen_report', id);
+    return NextResponse.json({ report }, { status: 201 });
+  }
+
+  if (path === '/documents/analyze') {
+    const filename = String(body.filename || body.fileName || 'uploaded-doc.txt').trim();
+    const content = String(body.content || '');
+    const byteSize = Number(body.byteSize || content.length);
+    const ext = filename.split('.').pop()?.toLowerCase() || 'txt';
+    const cleanText = content.replace(/[^\x20-\x7E\r\n]/g, ' ').trim();
+    const lines = cleanText.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length > 3);
+    const sections =
+      lines.length > 0
+        ? lines.slice(0, 8).map((line, i) => ({ heading: `Section ${i + 1}`, excerpt: line.slice(0, 220) }))
+        : [{ heading: 'Document Container', excerpt: `Uploaded ${filename} (${ext.toUpperCase()}, ${byteSize} bytes). Ready for OCR adapter.` }];
+    const summary =
+      lines.length > 0
+        ? `Extracted ${lines.length} readable lines from ${filename} (${ext.toUpperCase()}). Key topics: ${lines.slice(0, 2).join(' • ').slice(0, 180)}`
+        : `Ingested ${filename} (${ext.toUpperCase()}, ${byteSize} bytes) for grounded inspection.`;
+    const docItem = {
+      id: `DOC-${Date.now().toString().slice(-5)}`,
+      filename,
+      fileType: ext,
+      byteSize,
+      summary,
+      extractedSections: sections,
+      uploadedBy: user.username,
+      createdAt: new Date().toISOString(),
+    };
+    demoStore.documents.unshift(docItem);
+    demoStore.addAudit(user, 'DOCUMENT_ANALYZED', 'document', docItem.id);
+    return NextResponse.json({ document: docItem }, { status: 201 });
+  }
+
+  if (path === '/documents/ask') {
+    const doc = demoStore.documents.find((d) => d.id === body.documentId);
+    if (!doc) return NextResponse.json({ error: 'Document not found' }, { status: 404 });
+    const qWords = String(body.question || '').toLowerCase().split(/\s+/).filter((w) => w.length > 2);
+    const matched = doc.extractedSections.filter((s) => qWords.some((w) => s.excerpt.toLowerCase().includes(w)));
+    const answer =
+      matched.length > 0
+        ? `Grounded match in ${doc.filename}: ${matched.map((m) => `[${m.heading}] "${m.excerpt}"`).join(' | ')}`
+        : `No exact section matched in ${doc.filename}. Document summary: ${doc.summary}`;
+    return NextResponse.json({ answer, matchedSections: matched });
+  }
+
   return NextResponse.json({ error: 'Not found' }, { status: 404 });
 }
 
@@ -694,6 +1245,27 @@ export async function PUT(req: NextRequest, context: { params: Promise<{ slug: s
     return NextResponse.json({ location: l });
   }
 
+  const facMatch = path.match(/^\/facilities\/([^/]+)$/);
+  if (facMatch) {
+    if (!hasPerm(user.permissions, 'facilities:write', 'locations:write')) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    const f = demoStore.facilities.find((x) => x.id === facMatch[1]);
+    if (!f) return NextResponse.json({ error: 'Facility not found' }, { status: 404 });
+    Object.assign(f, {
+      name: body.name ?? f.name,
+      category: body.category ?? f.category,
+      address: body.address ?? f.address,
+      zoneId: body.zoneId !== undefined ? body.zoneId : f.zoneId,
+      latitude: body.latitude !== undefined ? Number(body.latitude) : f.latitude,
+      longitude: body.longitude !== undefined ? Number(body.longitude) : f.longitude,
+      status: body.status ?? f.status,
+      contact: body.contact !== undefined ? body.contact : f.contact,
+      hours: body.hours !== undefined ? body.hours : f.hours,
+      updatedAt: new Date().toISOString(),
+    });
+    demoStore.addAudit(user, 'FACILITY_UPDATED', 'facility', f.id);
+    return NextResponse.json({ facility: f });
+  }
+
   return NextResponse.json({ error: 'Not found' }, { status: 404 });
 }
 
@@ -721,9 +1293,40 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ slug:
     const u = demoStore.users.find((x) => x.id === usrMatch[1]);
     if (!u) return NextResponse.json({ error: 'User not found' }, { status: 404 });
     if (body.status) u.status = body.status;
-    if (body.roleId) u.roleId = body.roleId;
+    if (body.roleId) {
+      u.roleId = body.roleId;
+      const roleDef = demoStore.roles.find((r) => r.id === body.roleId);
+      if (roleDef) {
+        u.roleName = roleDef.name;
+        u.permissions = roleDef.permissions;
+      }
+    }
     demoStore.addAudit(user, 'USER_UPDATED', 'user', u.id);
     return NextResponse.json({ ok: true });
+  }
+
+  const facVerifyMatch = path.match(/^\/facilities\/([^/]+)\/verify$/);
+  if (facVerifyMatch) {
+    if (!hasPerm(user.permissions, 'facilities:verify', 'facilities:write', 'locations:write')) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    const f = demoStore.facilities.find((x) => x.id === facVerifyMatch[1]);
+    if (!f) return NextResponse.json({ error: 'Facility not found' }, { status: 404 });
+    f.verificationStatus = String(body.verificationStatus || 'VERIFIED');
+    f.verifiedAt = new Date().toISOString();
+    f.updatedAt = new Date().toISOString();
+    demoStore.addAudit(user, 'FACILITY_VERIFIED', 'facility', f.id, { verificationStatus: f.verificationStatus });
+    return NextResponse.json({ facility: f });
+  }
+
+  const citMatch = path.match(/^\/citizen-reports\/([^/]+)$/);
+  if (citMatch) {
+    if (!hasPerm(user.permissions, 'citizen_reports:triage', 'incidents:write', 'incidents:update')) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    const r = demoStore.citizenReports.find((x) => x.id === citMatch[1]);
+    if (!r) return NextResponse.json({ error: 'Citizen report not found' }, { status: 404 });
+    if (body.status) r.status = body.status;
+    if (body.assignedUnit !== undefined) r.assignedUnit = body.assignedUnit;
+    r.updatedAt = new Date().toISOString();
+    demoStore.addAudit(user, 'CITIZEN_REPORT_UPDATED', 'citizen_report', r.id, { status: r.status });
+    return NextResponse.json({ report: r });
   }
 
   return NextResponse.json({ error: 'Not found' }, { status: 404 });
@@ -749,6 +1352,14 @@ export async function DELETE(req: NextRequest, context: { params: Promise<{ slug
     demoStore.locations = demoStore.locations.filter((l) => l.id !== locMatch[1]);
     demoStore.addAudit(user, 'LOCATION_DELETED', 'location', locMatch[1]);
     return NextResponse.json({ deleted: true, id: locMatch[1] });
+  }
+
+  const facMatch = path.match(/^\/facilities\/([^/]+)$/);
+  if (facMatch) {
+    if (!hasPerm(user.permissions, 'facilities:write', 'locations:write')) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    demoStore.facilities = demoStore.facilities.filter((f) => f.id !== facMatch[1]);
+    demoStore.addAudit(user, 'FACILITY_DELETED', 'facility', facMatch[1]);
+    return NextResponse.json({ deleted: true, id: facMatch[1] });
   }
 
   return NextResponse.json({ error: 'Not found' }, { status: 404 });

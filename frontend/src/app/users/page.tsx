@@ -178,6 +178,21 @@ export default function UsersPage() {
         ))}
       </div>
 
+      {/* Firebase Google Auth & Enterprise Identity Readiness */}
+      <div className="enterprise-card flex flex-wrap items-center justify-between gap-3 rounded-md p-3.5 text-xs">
+        <div>
+          <div className="font-mono text-[10px] uppercase tracking-wider text-emerald-400">
+            Identity Provider · Firebase Auth + 7-Role Domain RBAC Ready
+          </div>
+          <p className="mt-0.5 text-mono-grey">
+            Supports immediate direct access for demonstration testing alongside role-scoped Google SSO binding (Infrastructure, Transport, Medical, Accommodation, Security & Super Admin).
+          </p>
+        </div>
+        <span className="rounded border border-mono-border bg-mono-surface px-2.5 py-1 font-mono text-[10px] text-mono-white">
+          {roles.length} Active Role Policies
+        </span>
+      </div>
+
       {!canReadAdmin ? (
         <div className="enterprise-card rounded-md p-5 text-xs text-mono-grey">
           Your current role does not have administrative privileges to inspect operator accounts or system audit logs.

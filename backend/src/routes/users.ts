@@ -7,18 +7,31 @@ import { hashPassword } from '../utils/crypto.js';
 const router = Router();
 router.use(requireAuth);
 
+const ALL_ROLES = [
+  'super_admin',
+  'command_admin',
+  'zone_officer',
+  'emergency_operator',
+  'infrastructure_admin',
+  'transport_admin',
+  'medical_admin',
+  'accommodation_admin',
+  'security_admin',
+  'observer',
+] as const;
+
 const createUserSchema = z.object({
   username: z.string().min(3).max(40).regex(/^[a-zA-Z0-9_]+$/),
   fullName: z.string().min(3).max(120),
   email: z.string().email(),
   password: z.string().min(8).max(128),
-  roleId: z.enum(['super_admin', 'command_admin', 'zone_officer', 'emergency_operator', 'observer']),
+  roleId: z.enum(ALL_ROLES),
   department: z.string().min(2).max(120),
   assignedZoneId: z.string().nullable().optional(),
 });
 
 const updateUserSchema = z.object({
-  roleId: z.enum(['super_admin', 'command_admin', 'zone_officer', 'emergency_operator', 'observer']).optional(),
+  roleId: z.enum(ALL_ROLES).optional(),
   status: z.enum(['active', 'suspended']).optional(),
   department: z.string().min(2).max(120).optional(),
   assignedZoneId: z.string().nullable().optional(),
