@@ -5,9 +5,12 @@ import { CommandProvider } from '@/context/CommandContext';
 import { CommandShell } from '@/components/layout/CommandShell';
 
 export const metadata: Metadata = {
-  title: 'MAHAKUMBH INTELLIGENCE | Simhastha 2027 Command & GIS Platform',
+  title: 'Kumbh 360 | Simhastha 2027 Command & GIS Platform',
   description:
-    'Integrated Crowd Intelligence & Mela Operations Platform for Nashik–Trimbakeshwar Simhastha Kumbh Mela 2027 (Demonstration Mode).',
+    'Kumbh 360 — Integrated Crowd Intelligence & Mela Operations Platform for Nashik–Trimbakeshwar Simhastha Kumbh Mela 2027 (Demonstration Mode).',
+  icons: {
+    icon: '/kumbh360-logo.jpg',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

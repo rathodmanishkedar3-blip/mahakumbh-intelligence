@@ -69,7 +69,7 @@ export async function downloadCsvReport(type: 'zones' | 'alerts' | 'incidents'):
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `mahakumbh-simulated-${type}.csv`;
+  a.download = `kumbh360-simulated-${type}.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();

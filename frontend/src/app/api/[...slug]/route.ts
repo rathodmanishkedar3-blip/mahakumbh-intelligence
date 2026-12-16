@@ -365,7 +365,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ slug: s
 
     const headers = Object.keys(rows[0] || { notice: 'empty' });
     const csv = [
-      `# MAHAKUMBH INTELLIGENCE - DEMO MODE EXPORT (${new Date().toISOString()})`,
+      `# Kumbh 360 - DEMO MODE EXPORT (${new Date().toISOString()})`,
       headers.join(','),
       ...rows.map((r) => headers.map((h) => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(',')),
     ].join('\n');
@@ -374,7 +374,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ slug: s
       status: 200,
       headers: {
         'Content-Type': 'text/csv; charset=utf-8',
-        'Content-Disposition': `attachment; filename="mahakumbh-simulated-${type}.csv"`,
+        'Content-Disposition': `attachment; filename="kumbh360-simulated-${type}.csv"`,
       },
     });
   }

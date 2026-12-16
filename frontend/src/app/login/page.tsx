@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Activity, ArrowRight, Lock, Shield, UserCheck } from 'lucide-react';
+import { ArrowRight, Lock, Shield, UserCheck } from 'lucide-react';
 import { useCommand } from '@/context/CommandContext';
 
 const DEMO_ACCOUNTS = [
@@ -80,12 +80,12 @@ export default function LoginPage() {
       <div className="grid w-full max-w-4xl gap-5 md:grid-cols-5">
         <div className="enterprise-card rounded-md p-6 md:col-span-3">
           <div className="flex items-center gap-3 border-b border-mono-border pb-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded border border-mono-border bg-mono-secondary text-mono-white">
-              <Activity className="h-4 w-4" />
+            <div className="flex h-10 w-12 items-center justify-center overflow-hidden rounded border border-mono-border bg-white p-0.5">
+              <img src="/kumbh360-logo.jpg" alt="Kumbh 360" className="h-full w-full object-contain" />
             </div>
             <div>
               <h1 className="text-sm font-semibold tracking-wider text-mono-white">
-                MAHAKUMBH INTELLIGENCE
+                Kumbh 360
               </h1>
               <p className="text-xs text-mono-grey">
                 Integrated Crowd Intelligence & Mela Operations Platform

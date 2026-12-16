@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  Activity,
   AlertTriangle,
   BarChart3,
   Bell,
@@ -197,18 +196,22 @@ export function CommandShell({ children }: { children: React.ReactNode }) {
         } ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
       >
         {/* Brand Row */}
-        <div className="flex h-14 items-center justify-between border-b border-mono-border px-3.5">
+        <div className="flex h-14 items-center justify-between border-b border-mono-border px-3">
           <Link href="/dashboard" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-mono-border bg-mono-card text-mono-white">
-              <Activity className="h-3.5 w-3.5" />
+            <div className="flex h-9 w-11 shrink-0 items-center justify-center overflow-hidden rounded border border-mono-border bg-white p-0.5">
+              <img
+                src="/kumbh360-logo.jpg"
+                alt="Kumbh 360 Logo"
+                className="h-full w-full object-contain"
+              />
             </div>
             {!collapsed && (
               <div className="min-w-0">
-                <div className="truncate text-xs font-semibold tracking-wider text-mono-white">
-                  MAHAKUMBH
+                <div className="truncate text-sm font-semibold tracking-tight text-mono-white">
+                  Kumbh 360
                 </div>
-                <div className="font-mono text-[10px] tracking-widest text-mono-muted">
-                  INTELLIGENCE
+                <div className="font-mono text-[9px] tracking-widest text-mono-muted">
+                  NASHIK • 2027
                 </div>
               </div>
             )}
@@ -307,7 +310,7 @@ export function CommandShell({ children }: { children: React.ReactNode }) {
             </button>
 
             <div className="hidden sm:flex items-center gap-1.5 text-xs text-mono-muted">
-              <span className="font-medium text-mono-grey">Mahakumbh</span>
+              <span className="font-medium text-mono-grey">Kumbh 360</span>
               <ChevronRight className="h-3.5 w-3.5 text-mono-muted" />
               <span>{currentNav.group}</span>
               <ChevronRight className="h-3.5 w-3.5 text-mono-muted" />

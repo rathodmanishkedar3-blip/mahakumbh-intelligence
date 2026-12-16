@@ -146,16 +146,25 @@ export default function DashboardPage() {
     <div className="space-y-5">
       {/* Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-mono-border pb-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-base font-semibold tracking-tight text-mono-white">
-              Operations Overview
-            </h1>
-            <SimulatedTag label="SIMULATED DATA" />
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex h-11 w-14 shrink-0 items-center justify-center overflow-hidden rounded border border-mono-border bg-white p-0.5">
+            <img
+              src="/kumbh360-logo.jpg"
+              alt="Kumbh 360 Nashik"
+              className="h-full w-full object-contain"
+            />
           </div>
-          <p className="mt-0.5 text-xs text-mono-grey">
-            {data.eventInfo.eventName} • {data.eventInfo.operationalStatus}
-          </p>
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-base font-semibold tracking-tight text-mono-white">
+                Kumbh 360 — Operations Overview
+              </h1>
+              <SimulatedTag label="SIMULATED DATA" />
+            </div>
+            <p className="mt-0.5 text-xs text-mono-grey">
+              {data.eventInfo.eventName} • {data.eventInfo.operationalStatus}
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">

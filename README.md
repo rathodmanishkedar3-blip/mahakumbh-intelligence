@@ -1,4 +1,4 @@
-# MAHAKUMBH INTELLIGENCE
+# Kumbh 360
 
 **Integrated Crowd Intelligence & Mela Operations Platform**  
 *Target Event: Nashik–Trimbakeshwar Simhastha Kumbh Mela 2027*
