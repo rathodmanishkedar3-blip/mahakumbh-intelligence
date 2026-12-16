@@ -326,7 +326,7 @@ export function CommandShell({ children }: { children: React.ReactNode }) {
 
           {/* Center: Global Search + Event Selector */}
           <div className="flex items-center gap-2">
-            <div className="relative hidden md:block w-56 lg:w-64">
+            <div className="relative hidden md:block w-44 lg:w-48 xl:w-56">
               <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-mono-muted" />
               <input
                 type="text"
@@ -367,50 +367,50 @@ export function CommandShell({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Right: Theme Mode, System Status, Clock, Notifications, Profile */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {/* Auto / White / Obsidian Theme Switcher */}
             <div
-              className="flex items-center overflow-hidden rounded border border-mono-border bg-mono-black"
+              className="flex shrink-0 items-center overflow-hidden rounded border border-mono-border bg-mono-black"
               title={`Theme: ${themeMode.toUpperCase()} (${resolvedTheme === 'white' ? 'Morning White' : 'Night Obsidian'})`}
             >
               <button
                 type="button"
                 onClick={() => setThemeMode('auto')}
                 title="Auto: White in morning (06:00–19:00), Obsidian at night"
-                className={`flex h-7 items-center gap-1 px-2 font-mono text-[10px] uppercase transition ${
+                className={`flex h-7 shrink-0 items-center gap-1 px-2 font-mono text-[10px] uppercase transition ${
                   themeMode === 'auto'
                     ? 'bg-mono-white font-semibold text-mono-black'
                     : 'text-mono-grey hover:text-mono-white'
                 }`}
               >
-                <Clock className="h-3 w-3" />
+                <Clock className="h-3 w-3 shrink-0" />
                 <span className="hidden sm:inline">Auto</span>
               </button>
               <button
                 type="button"
                 onClick={() => setThemeMode('white')}
                 title="White Theme (Daylight)"
-                className={`flex h-7 items-center gap-1 px-2 font-mono text-[10px] uppercase transition ${
+                className={`flex h-7 shrink-0 items-center gap-1 px-2 font-mono text-[10px] uppercase transition ${
                   themeMode === 'white'
                     ? 'bg-mono-white font-semibold text-mono-black'
                     : 'text-mono-grey hover:text-mono-white'
                 }`}
               >
-                <Sun className="h-3 w-3" />
-                <span className="hidden md:inline">White</span>
+                <Sun className="h-3 w-3 shrink-0" />
+                <span className="hidden sm:inline">White</span>
               </button>
               <button
                 type="button"
                 onClick={() => setThemeMode('obsidian')}
                 title="Obsidian Theme (Night)"
-                className={`flex h-7 items-center gap-1 px-2 font-mono text-[10px] uppercase transition ${
+                className={`flex h-7 shrink-0 items-center gap-1 px-2 font-mono text-[10px] uppercase transition ${
                   themeMode === 'obsidian'
                     ? 'bg-mono-white font-semibold text-mono-black'
                     : 'text-mono-grey hover:text-mono-white'
                 }`}
               >
-                <Moon className="h-3 w-3" />
-                <span className="hidden md:inline">Obsidian</span>
+                <Moon className="h-3 w-3 shrink-0" />
+                <span className="hidden sm:inline">Obsidian</span>
               </button>
             </div>
 
