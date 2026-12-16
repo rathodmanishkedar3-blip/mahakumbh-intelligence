@@ -123,7 +123,7 @@ export default function RestaurantsPage() {
                 <LocationStatusBadge status={f.status} />
               </div>
               <h3 className="mt-2 text-sm font-semibold text-mono-white">{f.name}</h3>
-              <p className="mt-0.5 font-mono text-[11px] text-mono-secondary">{f.cuisine}</p>
+              <p className="mt-0.5 font-mono text-[11px] text-mono-text">{f.cuisine}</p>
               <p className="mt-1.5 flex items-start gap-1 text-xs text-mono-grey">
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {f.address}
               </p>

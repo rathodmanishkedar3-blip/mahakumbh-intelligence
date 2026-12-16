@@ -13,6 +13,7 @@ const config: Config = {
         mono: {
           black: 'var(--mono-black)',
           secondary: 'var(--mono-secondary)',
+          surface: 'var(--mono-secondary)',
           card: 'var(--mono-card)',
           elevated: 'var(--mono-elevated)',
           border: 'var(--mono-border)',

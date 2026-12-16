@@ -146,7 +146,7 @@ export default function MedicalPage() {
               <p className="mt-1 flex items-start gap-1 text-xs text-mono-grey">
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {f.address}
               </p>
-              <div className="mt-3 space-y-1 border-t border-mono-border pt-2.5 font-mono text-[11px] text-mono-secondary">
+              <div className="mt-3 space-y-1 border-t border-mono-border pt-2.5 font-mono text-[11px] text-mono-text">
                 <div>Helpline / Contact: {f.contact || '108 / 112 (Direct unit contact pending verification)'}</div>
                 <div>Operating Hours: {f.hours || 'Pending verification'}</div>
                 <div>Live Bed Availability: HMIS Feed Not Connected (Zero Fabrication)</div>

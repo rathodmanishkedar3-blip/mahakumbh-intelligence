@@ -224,7 +224,7 @@ export default function ExecutiveDeckPage() {
                   <XAxis dataKey="code" stroke={palette.axis} fontSize={10} />
                   <YAxis stroke={palette.axis} fontSize={10} />
                   <Tooltip contentStyle={palette.tooltipStyle} />
-                  <Legend wrapperStyle={{ fontSize: '10px' }} />
+                  <Legend wrapperStyle={{ fontSize: '10px', color: palette.axis }} />
                   <Bar dataKey="estimatedPopulation" name="Est. Population" fill={palette.primaryStroke} radius={[2, 2, 0, 0]} />
                   <Bar dataKey="capacity" name="Capacity" fill={palette.barMuted} radius={[2, 2, 0, 0]} />
                 </BarChart>
@@ -547,7 +547,7 @@ export default function ExecutiveDeckPage() {
               <div className="font-mono text-[10px] uppercase tracking-wider text-mono-grey">
                 Presenter Speaker Notes · Slide {currentSlide.slideNumber} (Use ← / → keys or F for fullscreen)
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-mono-secondary">{currentSlide.speakerNotes}</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-mono-text">{currentSlide.speakerNotes}</p>
             </div>
           )}
         </div>

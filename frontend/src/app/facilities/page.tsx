@@ -165,7 +165,7 @@ export default function FacilityDirectoryPage() {
                     <div className="font-medium text-mono-white">{f.name}</div>
                     <div className="text-[11px] text-mono-grey">{f.address}</div>
                   </td>
-                  <td className="px-3.5 py-2.5 font-mono text-[11px] text-mono-secondary">
+                  <td className="px-3.5 py-2.5 font-mono text-[11px] text-mono-text">
                     {f.category.replace(/_/g, ' ')}
                   </td>
                   <td className="px-3.5 py-2.5">
