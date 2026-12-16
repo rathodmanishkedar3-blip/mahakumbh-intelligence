@@ -19,6 +19,7 @@ import {
   HeartPulse,
   Layers,
   LayoutDashboard,
+  LocateFixed,
   Map as MapIcon,
   MapPin,
   Menu,
@@ -51,6 +52,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
       { href: '/live-map', label: 'Live GIS Map', icon: MapIcon },
+      { href: '/live-location', label: 'Live Location', icon: LocateFixed },
       { href: '/search', label: 'Global Search', icon: Search },
       { href: '/presentation', label: 'Executive Deck', icon: Presentation },
     ],
