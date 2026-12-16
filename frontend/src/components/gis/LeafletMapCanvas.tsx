@@ -719,7 +719,7 @@ export default function LeafletMapCanvas({
 
         {/* Layer Control Drawer */}
         {layerMenuOpen && (
-          <div className="absolute right-3 top-3 z-[400] w-60 rounded-md border border-mono-border bg-mono-secondary/95 p-3 shadow-2xl backdrop-blur-sm">
+          <div className="absolute right-3 top-3 z-[400] w-60 rounded-md border border-mono-border bg-mono-secondary p-3 shadow-2xl backdrop-blur-sm">
             <div className="flex items-center justify-between border-b border-mono-border pb-2">
               <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase text-mono-white">
                 <SlidersHorizontal className="h-3 w-3 text-mono-grey" />
@@ -768,7 +768,7 @@ export default function LeafletMapCanvas({
         )}
 
         {/* Map Legend */}
-        <div className="absolute bottom-8 left-3 z-[400] hidden sm:block rounded border border-mono-border bg-mono-secondary/95 px-2.5 py-1.5 backdrop-blur-sm">
+        <div className="absolute bottom-8 left-3 z-[400] hidden sm:block rounded border border-mono-border bg-mono-secondary px-2.5 py-1.5 backdrop-blur-sm">
           <div className="flex flex-wrap items-center gap-2.5 text-[10px]">
             <span className="font-mono uppercase text-mono-white">Density:</span>
             <span className="flex items-center gap-1 text-mono-text">
