@@ -1,0 +1,71 @@
+name: Build Kumbh 360 Android APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Generate Release Keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore "${{ runner.temp }}/kumbh360-release.jks" \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias kumbh360 \
+            -storepass "Kumbh360@2027" \
+            -keypass "Kumbh360@2027" \
+            -dname "CN=Kumbh 360, OU=Simhastha 2027, O=Nashik Command, L=Nashik, ST=Maharashtra, C=IN"
+
+      - name: Accept Android SDK Licenses
+        run: |
+          if [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          fi
+
+      - name: Build Signed Release APK
+        working-directory: android-app
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/kumbh360-release.jks
+          KEYSTORE_PASS: Kumbh360@2027
+          KEY_ALIAS: kumbh360
+          KEY_PASS: Kumbh360@2027
+        run: |
+          gradle assembleRelease --no-daemon
+
+      - name: Publish APK via GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK_PATH="android-app/app/build/outputs/apk/release/app-release.apk"
+          cp "$APK_PATH" Kumbh360.apk
+          if gh release view kumbh360-apk >/dev/null 2>&1; then
+            gh release upload kumbh360-apk Kumbh360.apk --clobber
+          else
+            gh release create kumbh360-apk Kumbh360.apk \
+              --title "Kumbh 360 Android App (v1.0.0)" \
+              --notes "Installable Kumbh 360 Android APK wrapping https://kumbh360.vercel.app with native GPS location pairing & Kumbh 360 launcher icon."
+          fi
